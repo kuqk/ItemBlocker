@@ -68,6 +68,8 @@ jobs:
           - org.spigotmc:spigot-api:26.1.2-R0.1-SNAPSHOT
           - org.spigotmc:spigot-api:26.2-R0.1-SNAPSHOT
           - org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT
+          - org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT
+          - org.spigotmc:spigot-api:26.4.1-R0.1-SNAPSHOT
           - io.papermc.paper:paper-api:1.17.1-R0.1-SNAPSHOT
           - io.papermc.paper:paper-api:1.18.2-R0.1-SNAPSHOT
           - io.papermc.paper:paper-api:1.19.4-R0.1-SNAPSHOT
@@ -80,6 +82,8 @@ jobs:
           - io.papermc.paper:paper-api:26.1.2.build.74-stable
           - io.papermc.paper:paper-api:26.2.build.134-stable
           - io.papermc.paper:paper-api:26.3.build.205-stable
+          - io.papermc.paper:paper-api:26.4.build.71-alpha
+          - io.papermc.paper:paper-api:26.4.1.build.75-alpha
 
     steps:
       - name: Check out repository
@@ -95,7 +99,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Compile plugin
-        run: ./gradlew classes paperClasses
+        run: ./gradlew classes paperClasses modernClasses
 
       - name: Resolve API classpath
         run: ./gradlew -p .github/compat writeClasspath -Papi=${{ matrix.api }}
@@ -104,5 +108,14 @@ jobs:
       # is not loaded, so only the main classes have to link there.
       - name: Check that every API reference links
         env:
-          CLASS_DIRS: ${{ startsWith(matrix.api, 'io.papermc') && !contains(matrix.api, ':1.1') && 'build/classes/java/main:build/classes/java/paper' || 'build/classes/java/main' }}
-        run: java .github/compat/ApiLinkCheck.java "$CLASS_DIRS" .github/compat/build/api-classpath.txt pl/variant/
+          API: ${{ matrix.api }}
+        run: |
+          version=${API##*:}
+          classes=build/classes/java/main
+          if [[ "$API" == io.papermc.paper:* && "$version" != 1.1* ]]; then
+            classes+=:build/classes/java/paper
+          fi
+          if [[ "$version" != 1.1* && "$version" != 1.20* ]]; then
+            classes+=:build/classes/java/modern
+          fi
+          java .github/compat/ApiLinkCheck.java "$classes" .github/compat/build/api-classpath.txt pl/variant/

@@ -16,7 +16,7 @@ The jar is written to `build/libs/ItemBlocker-<version>.jar`.
 |---|---|
 | `./gradlew test` | Runs the tests, on a mock server |
 | `./gradlew runServer` | Starts a Paper 1.21.11 test server with the plugin |
-| `./gradlew runServer -Pmc=26.3` | The same with another Minecraft version |
+| `./gradlew runServer -Pmc=26.4.1` | Starts a Paper 26.4.1 test server with the plugin using Java 25 |
 
 ## Layout
 
@@ -28,7 +28,7 @@ The jar is written to `build/libs/ItemBlocker-<version>.jar`.
 | `src/modern` | Listeners for events of newer versions, such as the 1.21 crafter |
 | `docs` | This documentation |
 
-Continuous integration checks every pull request against the Spigot and Paper APIs of every supported version, from 1.17 to 26.3, so the jar keeps loading everywhere.
+Continuous integration checks the compiled plugin against Spigot and Paper APIs from Minecraft 1.17 to 26.4.1. It includes the Paper extension on Paper 1.20 and newer and the crafter listener on both platforms from 1.21.
 
 ## Contributing
 

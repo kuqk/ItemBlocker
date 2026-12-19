@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## [2.6.4] - 2026-12-19
+
+### Compatibility
+
+- ItemBlocker now supports Minecraft 1.17 through 26.4.1 with the same jar.
+- Verified crafter and dispenser restrictions on Paper 26.4.1 build 75 (alpha) with Java 25.
+- CI now checks the Spigot and Paper APIs for 26.4 and 26.4.1 and includes the crafter listener on 1.21 and newer.
+
 ## [2.6.3] - 2026-11-07
 
 ### Fixed

@@ -22,7 +22,7 @@
   </a>
 </p>
 
-Item, enchantment and potion effect restrictions for Paper, Folia, Purpur and Spigot, Minecraft 1.17 to 26.3.
+Item, enchantment and potion effect restrictions for Paper, Folia, Purpur and Spigot, Minecraft 1.17 to 26.4.1.
 
 **[Read the full documentation](https://opuszek.gitbook.io/itemblocker)** for every rule, command, permission and setting.
 
@@ -45,7 +45,7 @@ Item, enchantment and potion effect restrictions for Paper, Folia, Purpur and Sp
 2. Put it in `plugins/` and start the server.
 3. Block something: `/ib block tnt actions:place`.
 
-ItemBlocker runs on Java 16 or newer, so it works with whatever Java your server already uses.
+ItemBlocker runs on Java 16 or newer. Use the Java version your server requires, such as [Java 25 for Paper 26.4.1](https://docs.papermc.io/paper/getting-started/#requirements).
 
 ## How it works
 
@@ -323,7 +323,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.github.kuqk:ItemBlocker:v2.6.3")
+    compileOnly("com.github.kuqk:ItemBlocker:v2.6.4")
 }
 ```
 
@@ -349,9 +349,9 @@ rule.remove();
 ./gradlew build
 ```
 
-The jar is written to `build/libs/`. `./gradlew runServer` starts a Paper test server with the plugin, `-Pmc=26.3` picks the Minecraft version.
+The jar is written to `build/libs/`. `./gradlew runServer` starts a Paper test server with the plugin. To test on Paper 26.4.1, run `./gradlew runServer -Pmc=26.4.1` with Java 25.
 
-The plugin compiles against the Spigot 1.21.11 API. Code that needs Paper-only API lives in the `paper` source set and is loaded only on Paper and its forks. CI checks that the jar links against every supported Spigot and Paper version.
+The plugin compiles against the Spigot 1.21.11 API. Code that needs Paper-only API lives in the `paper` source set and is loaded only on Paper and its forks. CI checks API compatibility across the supported range, including the crafter listener on Minecraft 1.21 and newer.
 
 ## License
 

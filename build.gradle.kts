@@ -103,6 +103,5 @@ tasks.test {
 }
 
 tasks.runServer {
-    // ./gradlew runServer -Pmc=26.3 starts a different server version.
     minecraftVersion(providers.gradleProperty("mc").getOrElse("1.21.11"))
 }

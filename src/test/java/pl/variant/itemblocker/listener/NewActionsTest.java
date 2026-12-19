@@ -9,11 +9,13 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDispenseEvent;
+import org.bukkit.event.block.CrafterCraftEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.loot.LootContext;
 import org.bukkit.potion.PotionType;
@@ -70,6 +72,16 @@ class NewActionsTest extends PluginTest {
 
         player.getInventory().setItemInMainHand(new ItemStack(Material.IRON_PICKAXE));
         assertFalse(breakBlock(stone).isCancelled());
+    }
+
+    @Test
+    void craftersRespectRestrictionsOnTheResult() {
+        block(Material.DIAMOND_BLOCK, Action.CRAFTER);
+        block(Material.IRON_BLOCK, Action.CRAFTING);
+        Block crafter = blockAt(0, Material.CRAFTER);
+
+        assertTrue(craft(crafter, Material.DIAMOND, Material.DIAMOND_BLOCK).isCancelled());
+        assertFalse(craft(crafter, Material.IRON_INGOT, Material.IRON_BLOCK).isCancelled());
     }
 
     @Test
@@ -137,6 +149,14 @@ class NewActionsTest extends PluginTest {
         Block block = player.getWorld().getBlockAt(x, 5, 0);
         block.setType(type);
         return block;
+    }
+
+    private CrafterCraftEvent craft(Block crafter, Material ingredient, Material result) {
+        ItemStack item = new ItemStack(result);
+        ShapelessRecipe recipe = new ShapelessRecipe(result.getKey(), item).addIngredient(9, ingredient);
+        CrafterCraftEvent event = new CrafterCraftEvent(crafter, recipe, item);
+        server.getPluginManager().callEvent(event);
+        return event;
     }
 
     private BlockBreakEvent breakBlock(Block block) {

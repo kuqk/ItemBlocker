@@ -8,6 +8,7 @@ import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -75,7 +76,14 @@ public final class EnchantmentFixListener implements Listener {
         fixNextTick(event.getEnchanter());
     }
 
-    private void fixNextTick(Player player) {
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDrag(InventoryDragEvent event) {
+        if (event.getWhoClicked() instanceof Player player) {
+            fixNextTick(player);
+        }
+    }
+
+    public void fixNextTick(Player player) {
         if (!rules.get().usesEnchantmentModes()) {
             return;
         }

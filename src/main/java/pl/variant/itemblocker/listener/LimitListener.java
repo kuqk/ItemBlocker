@@ -20,6 +20,9 @@ import org.bukkit.inventory.PlayerInventory;
 import pl.variant.itemblocker.platform.PlayerScheduler;
 import pl.variant.itemblocker.restriction.LimitEnforcer;
 
+import java.util.Map;
+import java.util.function.Consumer;
+
 /**
  * Stack and inventory limits. Runs after the other listeners, so items blocked outright are never
  * handed out here.
@@ -29,7 +32,10 @@ public final class LimitListener implements Listener {
     private final LimitEnforcer limits;
     private final PlayerScheduler scheduler;
 
-    public LimitListener(LimitEnforcer limits, PlayerScheduler scheduler) {
+    private final Consumer<Player> partialPickup;
+
+    public LimitListener(LimitEnforcer limits, PlayerScheduler scheduler, Consumer<Player> partialPickup) {
+        this.partialPickup = partialPickup;
         this.limits = limits;
         this.scheduler = scheduler;
     }
@@ -53,6 +59,9 @@ public final class LimitListener implements Listener {
                 ItemStack left = stack.clone();
                 left.setAmount(stack.getAmount() - allowance.amount() + notAdded);
                 entity.setItemStack(left);
+                if (notAdded < allowance.amount()) {
+                    partialPickup.accept(player);
+                }
             }
             allowance.denial().ifPresent(denial -> limits.notify(player, denial));
         }
@@ -104,7 +113,15 @@ public final class LimitListener implements Listener {
         if (isContainer(top) && intoOwnInventory) {
             ItemStack dragged = event.getOldCursor();
             int remaining = event.getCursor() == null ? 0 : event.getCursor().getAmount();
-            if (!limits.mayReceive(player, dragged, dragged.getAmount() - remaining)) {
+            int received = dragged.getAmount() - remaining;
+            for (Map.Entry<Integer, ItemStack> entry : event.getNewItems().entrySet()) {
+                int slot = entry.getKey();
+                if (slot < top.getSize()) {
+                    ItemStack previous = top.getItem(slot);
+                    received -= entry.getValue().getAmount() - (isEmpty(previous) ? 0 : previous.getAmount());
+                }
+            }
+            if (!limits.mayReceive(player, dragged, received)) {
                 event.setCancelled(true);
                 return;
             }

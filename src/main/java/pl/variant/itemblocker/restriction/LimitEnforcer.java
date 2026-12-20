@@ -131,7 +131,9 @@ public final class LimitEnforcer {
                     denial = inventoryDenial(type, inventoryLimit.get());
                 }
             }
+        }
 
+        for (Material type : types) {
             Optional<Limit> stackLimit = limits.stack(type);
             if (stackLimit.isPresent()) {
                 int maxStack = stackLimit.get().amount();
@@ -141,7 +143,7 @@ public final class LimitEnforcer {
                 }
                 offHand = splitOff(offHand, type, maxStack, overflow);
                 if (!overflow.isEmpty()) {
-                    placeInEmptySlots(storage, overflow, maxStack, excess);
+                    redistribute(storage, overflow, maxStack, excess);
                     denial = stackDenial(type, stackLimit.get());
                 }
             }
@@ -211,9 +213,17 @@ public final class LimitEnforcer {
         return withAmount(item, maxStack);
     }
 
-    private static void placeInEmptySlots(ItemStack[] storage, List<ItemStack> overflow, int maxStack, List<ItemStack> excess) {
+    private static void redistribute(ItemStack[] storage, List<ItemStack> overflow, int maxStack, List<ItemStack> excess) {
         for (ItemStack item : overflow) {
             int remaining = item.getAmount();
+            for (int slot = 0; slot < storage.length && remaining > 0; slot++) {
+                ItemStack current = storage[slot];
+                if (!isEmpty(current) && current.getAmount() < maxStack && current.isSimilar(item)) {
+                    int amount = Math.min(maxStack - current.getAmount(), remaining);
+                    storage[slot] = withAmount(current, current.getAmount() + amount);
+                    remaining -= amount;
+                }
+            }
             for (int slot = 0; slot < storage.length && remaining > 0; slot++) {
                 if (isEmpty(storage[slot])) {
                     int amount = Math.min(maxStack, remaining);

@@ -109,6 +109,7 @@ public class ItemBlockerPlugin extends JavaPlugin {
         LimitEnforcer limitEnforcer = new LimitEnforcer(enforcement);
         EnchantmentFixer enchantmentFixer = new EnchantmentFixer(enforcement, confiscated);
 
+        EnchantmentFixListener fixes = new EnchantmentFixListener(enchantmentFixer, scheduler, rules::rules);
         List<Listener> listeners = List.of(
                 notifier,
                 new ItemListener(enforcement, wearableSlots),
@@ -120,8 +121,8 @@ public class ItemBlockerPlugin extends JavaPlugin {
                 potionEffects,
                 new CombatListener(enforcement),
                 new AcquisitionListener(enforcement),
-                new LimitListener(limitEnforcer, scheduler),
-                new EnchantmentFixListener(enchantmentFixer, scheduler, rules::rules),
+                new LimitListener(limitEnforcer, scheduler, fixes::fixNextTick),
+                fixes,
                 new RegionChangeListener(scheduler, regions, rules::rules, player -> {
                     armorEnforcer.removeBlockedArmor(player);
                     potionEffects.removeBlockedEffects(player);

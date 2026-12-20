@@ -72,6 +72,34 @@ class ContainerListenerTest extends PluginTest {
     }
 
     @Test
+    void dropperPushAndHopperPullUseDifferentActions() {
+        block(Material.DIAMOND, Action.DISPENSE);
+        Inventory dropper = server.createInventory(null, InventoryType.DROPPER);
+        dropper.setItem(1, new ItemStack(Material.STONE));
+        Inventory hopper = server.createInventory(null, InventoryType.HOPPER);
+        InventoryMoveItemEvent push = new InventoryMoveItemEvent(dropper, new ItemStack(Material.DIAMOND), hopper, true);
+        InventoryMoveItemEvent pull = new InventoryMoveItemEvent(dropper, new ItemStack(Material.DIAMOND), hopper, false);
+        server.getPluginManager().callEvent(push);
+        server.getPluginManager().callEvent(pull);
+        assertTrue(push.isCancelled());
+        assertFalse(pull.isCancelled());
+        assertTrue(hopper.isEmpty());
+    }
+
+    @Test
+    void hopperFallbackSkipsNestedShulkersAndContinues() {
+        block(Material.TNT, Action.HOPPER);
+        Inventory hopper = server.createInventory(null, InventoryType.HOPPER);
+        Inventory box = server.createInventory(null, InventoryType.SHULKER_BOX);
+        hopper.setItem(0, new ItemStack(Material.TNT));
+        hopper.setItem(1, new ItemStack(Material.RED_SHULKER_BOX));
+        hopper.setItem(2, new ItemStack(Material.STONE));
+        server.getPluginManager().callEvent(new InventoryMoveItemEvent(hopper, new ItemStack(Material.TNT), box, true));
+        assertEquals(Material.STONE, box.getItem(0).getType());
+        assertEquals(Material.RED_SHULKER_BOX, hopper.getItem(1).getType());
+    }
+
+    @Test
     void hoppersCannotMoveBlockedItems() {
         block(Material.TNT, Action.HOPPER);
         Inventory hopper = server.createInventory(null, InventoryType.HOPPER);

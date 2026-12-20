@@ -25,12 +25,15 @@ import pl.variant.itemblocker.rule.Preset;
 import pl.variant.itemblocker.rule.RegistryKeys;
 import pl.variant.itemblocker.rule.RuleBook;
 
+import java.util.ArrayDeque;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -47,8 +50,6 @@ public final class RestrictionService {
     // Actions that take an item, with whatever is packed inside it, somewhere else.
     private static final Set<Action> MOVES_CONTENTS = EnumSet.of(Action.PICKUP, Action.DROP, Action.INVENTORY,
             Action.HOPPER, Action.DISPENSE, Action.TRADE, Action.LOOT, Action.ENTITY_DROP);
-    // A shulker box in a bundle is as deep as vanilla items go.
-    private static final int MAX_CONTENT_DEPTH = 2;
 
     private final Supplier<RuleBook> rules;
     private final Supplier<Settings> settings;
@@ -82,7 +83,7 @@ public final class RestrictionService {
         Place place = placeOf(player.getLocation());
         Optional<Denial> denial = bypasses(player, action.key())
                 ? Optional.empty()
-                : itemDenial(item, action, place, exemptionOf(player)).or(() -> playerRuleDenial(player, item, action, place));
+                : itemDenial(item, action, place, exemptionOf(player), temporaryRules.forPlayer(player.getUniqueId()));
         return denial.isPresent() ? confirmed(player, item, denial.get()) : checkEnchantedItem(player, item);
     }
 
@@ -114,9 +115,10 @@ public final class RestrictionService {
 
         Place place = placeOf(location);
         Exemption exemption = owner == null ? Exemption.NONE : exemptionOf(owner);
+        Collection<Preset> personal = owner == null ? List.of() : temporaryRules.forPlayer(owner.getUniqueId());
         for (Action action : actions) {
             if (owner == null || !bypasses(owner, action.key())) {
-                Optional<Denial> denial = itemDenial(item, action, place, exemption);
+                Optional<Denial> denial = itemDenial(item, action, place, exemption, personal);
                 if (denial.isPresent()) {
                     return owner == null ? denial : confirmed(owner, item, denial.get());
                 }
@@ -214,18 +216,6 @@ public final class RestrictionService {
     }
 
     /**
-     * Checks the temporary rules added for just this player.
-     */
-    private Optional<Denial> playerRuleDenial(Player player, ItemStack item, Action action, Place place) {
-        for (Preset preset : temporaryRules.forPlayer(player.getUniqueId())) {
-            if (preset.blocksItem(item.getType(), action, place, Exemption.NONE)) {
-                return Optional.of(new Denial(Message.restriction(action), preset, List.of(Placeholder.item("item", item))));
-            }
-        }
-        return Optional.empty();
-    }
-
-    /**
      * Returns the item limits that apply to the player where they are, or none if they bypass them.
      */
     public PlayerLimits limits(Player player) {
@@ -271,54 +261,59 @@ public final class RestrictionService {
     }
 
     private Optional<Denial> itemDenial(ItemStack item, Action action, Place place, Exemption exemption) {
-        return itemDenial(item, action, place, exemption, 0);
+        return itemDenial(item, action, place, exemption, List.of());
     }
 
     /**
      * For actions that move an item somewhere, the items packed inside it count too, so a blocked
      * item cannot travel in a shulker box or bundle. The denial then names the item inside.
      */
-    private Optional<Denial> itemDenial(ItemStack item, Action action, Place place, Exemption exemption, int depth) {
+    private Optional<Denial> itemDenial(ItemStack item, Action action, Place place, Exemption exemption,
+                                        Collection<Preset> personal) {
         RuleBook book = rules.get();
-        Optional<Denial> denial = book.findItemBlock(item.getType(), action, place, exemption)
-                .or(() -> book.findFilterBlock(item, action, place, exemption))
-                .map(preset -> new Denial(Message.restriction(action), preset, List.of(
-                        Placeholder.item("item", item)
-                )));
-        if (denial.isPresent() || depth >= MAX_CONTENT_DEPTH || !MOVES_CONTENTS.contains(action)) {
-            return denial;
-        }
-
-        for (ItemStack inside : ItemContents.of(item)) {
-            Optional<Denial> insideDenial = itemDenial(inside, action, place, exemption, depth + 1);
-            if (insideDenial.isPresent()) {
-                return insideDenial;
+        return inspect(item, MOVES_CONTENTS.contains(action), candidate -> {
+            Optional<Preset> source = book.findItemBlock(candidate.getType(), action, place, exemption)
+                    .or(() -> book.findFilterBlock(candidate, action, place, exemption));
+            if (source.isEmpty() && !personal.isEmpty()) {
+                source = personal.stream().filter(preset -> preset.blocksItem(candidate.getType(), action, place, exemption)).findFirst();
             }
-        }
-        return Optional.empty();
+            return source.map(preset -> new Denial(Message.restriction(action), preset, List.of(Placeholder.item("item", candidate))));
+        });
     }
 
     private Optional<Denial> enchantedItemDenial(ItemStack item, Place place, Exemption exemption) {
-        return enchantedItemDenial(item, place, exemption, 0);
+        return inspect(item, true, candidate -> {
+            if (!candidate.hasItemMeta()) {
+                return Optional.empty();
+            }
+            ItemMeta meta = candidate.getItemMeta();
+            Optional<Denial> denial = enchantmentDenial(candidate, meta.getEnchants(), place, exemption);
+            if (denial.isEmpty() && meta instanceof EnchantmentStorageMeta book) {
+                return enchantmentDenial(candidate, book.getStoredEnchants(), place, exemption);
+            }
+            return denial;
+        });
     }
 
-    private Optional<Denial> enchantedItemDenial(ItemStack item, Place place, Exemption exemption, int depth) {
-        if (isEmpty(item) || !item.hasItemMeta()) {
+    private static Optional<Denial> inspect(ItemStack item, boolean includeContents, Function<ItemStack, Optional<Denial>> check) {
+        Optional<Denial> result = check.apply(item);
+        if (!includeContents || result.isPresent() || !item.hasItemMeta()) {
+            return result;
+        }
+        List<ItemStack> contents = ItemContents.of(item);
+        if (contents.isEmpty()) {
             return Optional.empty();
         }
-
-        ItemMeta meta = item.getItemMeta();
-        Optional<Denial> denial = enchantmentDenial(item, meta.getEnchants(), place, exemption);
-        if (denial.isEmpty() && meta instanceof EnchantmentStorageMeta book) {
-            denial = enchantmentDenial(item, book.getStoredEnchants(), place, exemption);
-        }
-        if (denial.isPresent() || depth >= MAX_CONTENT_DEPTH) {
-            return denial;
-        }
-        for (ItemStack inside : ItemContents.of(item)) {
-            Optional<Denial> insideDenial = enchantedItemDenial(inside, place, exemption, depth + 1);
-            if (insideDenial.isPresent()) {
-                return insideDenial;
+        ArrayDeque<ItemStack> remaining = new ArrayDeque<>(contents);
+        while (!remaining.isEmpty()) {
+            ItemStack current = remaining.removeFirst();
+            result = check.apply(current);
+            if (result.isPresent()) {
+                return result;
+            }
+            List<ItemStack> nested = ItemContents.of(current);
+            for (int i = nested.size() - 1; i >= 0; i--) {
+                remaining.addFirst(nested.get(i));
             }
         }
         return Optional.empty();

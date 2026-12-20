@@ -74,6 +74,12 @@ public final class ContainerListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHopperMove(InventoryMoveItemEvent event) {
+        if (event.getInitiator().getType() == InventoryType.DROPPER) {
+            if (enforcement.restrictions().checkItem(event.getItem(), Action.DISPENSE, event.getSource().getLocation()).isPresent()) {
+                event.setCancelled(true);
+            }
+            return;
+        }
         Location location = event.getDestination().getLocation();
         if (location == null) {
             location = event.getSource().getLocation();
@@ -100,6 +106,7 @@ public final class ContainerListener implements Listener {
         for (int slot = 0; slot < source.getSize(); slot++) {
             ItemStack item = source.getItem(slot);
             if (item == null || item.getType().isAir()
+                    || (destination.getType() == InventoryType.SHULKER_BOX && item.getType().name().endsWith("SHULKER_BOX"))
                     || enforcement.restrictions().checkItem(item, Action.HOPPER, location).isPresent()) {
                 continue;
             }

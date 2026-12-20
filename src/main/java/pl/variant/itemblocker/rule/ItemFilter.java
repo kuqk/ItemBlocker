@@ -9,6 +9,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -70,12 +71,26 @@ public record ItemFilter(
         PersistentDataContainer data = meta.getPersistentDataContainer();
         Optional<NamespacedKey> key = data.getKeys().stream()
                 .filter(candidate -> !SERVER_NAMESPACES.contains(candidate.getNamespace()))
-                .filter(candidate -> data.has(candidate, PersistentDataType.STRING))
+                .filter(candidate -> data.has(candidate, PersistentDataType.STRING) || data.has(candidate, PersistentDataType.INTEGER))
+                .sorted(Comparator.comparing(NamespacedKey::toString))
                 .findFirst();
         return new ItemFilter(item.getType(), name, null, model,
                 key.map(NamespacedKey::toString).orElse(null),
-                key.map(found -> data.get(found, PersistentDataType.STRING)).orElse(null),
+                key.map(found -> data.has(found, PersistentDataType.INTEGER)
+                        ? String.valueOf(data.get(found, PersistentDataType.INTEGER))
+                        : data.get(found, PersistentDataType.STRING)).orElse(null),
                 null);
+    }
+
+    public static boolean validData(String input) {
+        int equals = input.indexOf('=');
+        String key = (equals < 0 ? input : input.substring(0, equals)).trim().toLowerCase(Locale.ROOT);
+        return !key.isBlank() && !key.startsWith(":") && NamespacedKey.fromString(key) != null
+                && (equals < 0 || !input.substring(equals + 1).isBlank());
+    }
+
+    public boolean typeOnly() {
+        return type != null && name == null && lore == null && model == null && dataKey == null && enchantment == null;
     }
 
     public boolean isEmpty() {

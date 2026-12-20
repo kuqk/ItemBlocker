@@ -93,8 +93,10 @@ class ItemBlockerCommandTest extends PluginTest {
     void blockAddsToExistingRule() {
         console("ib block tnt actions:place worlds:world");
 
+        assertEquals(List.of("[ItemBlocker] Updated TNT in default: use, place in world."),
+                console("ib block tnt actions:use"));
         assertEquals(List.of("[ItemBlocker] Updated TNT in default: use, place in nether, world."),
-                console("ib block tnt actions:use worlds:nether"));
+                console("ib block tnt actions:place,use worlds:nether"));
         assertEquals(new ItemRule(EnumSet.of(Action.PLACE, Action.USE), WorldScope.of(List.of("world", "nether"))),
                 defaults().item(Material.TNT).orElseThrow());
     }

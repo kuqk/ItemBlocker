@@ -102,7 +102,7 @@ public final class Options {
             }
         }
         if (open != null) {
-            joined.add(unquote(open.toString()));
+            throw new CommandException(Message.ERROR_UNKNOWN_OPTION, Placeholder.of("input", open.toString()));
         }
         return joined;
     }
@@ -113,13 +113,14 @@ public final class Options {
             return token;
         }
         String value = token.substring(separator + 1);
-        if (value.startsWith(QUOTE)) {
-            value = value.substring(1);
+        if (!value.contains(QUOTE)) {
+            return token;
         }
-        if (value.endsWith(QUOTE)) {
-            value = value.substring(0, value.length() - 1);
+        if (value.length() < 2 || !value.startsWith(QUOTE) || !value.endsWith(QUOTE)
+                || value.indexOf(QUOTE, 1) != value.length() - 1) {
+            throw new CommandException(Message.ERROR_UNKNOWN_OPTION, Placeholder.of("input", token));
         }
-        return token.substring(0, separator + 1) + value;
+        return token.substring(0, separator + 1) + value.substring(1, value.length() - 1);
     }
 
     public Optional<String> get(String key) {

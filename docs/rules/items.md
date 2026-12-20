@@ -17,7 +17,7 @@ An item rule blocks [actions](actions.md) for one item type, optionally only in 
 
 `hand` means the item in your main hand. Item names are the Minecraft keys, such as `diamond_sword` or `minecraft:diamond_sword`, and tab completion suggests them.
 
-`block` adds to an existing rule: blocking `place` and then `use` blocks both.
+`block` adds actions to an existing rule and keeps its worlds when `worlds:` is omitted. Each item has one set of actions per preset. If merging would also block actions in worlds you did not specify, the command leaves the rule unchanged. Use separate presets for independent scopes or `/ib edit` to replace the rule.
 
 ## Change
 

@@ -287,6 +287,8 @@ final class RuleMenu extends Menu {
                 }
                 if (updated.get().isEmpty()) {
                     gui.send(player, Message.FILTER_EMPTY);
+                } else if (updated.get().typeOnly() && !current.typeOnly()) {
+                    gui.send(player, Message.FILTER_TYPE_ONLY);
                 } else {
                     gui.updatePreset(player, presetName, preset -> filter.withFilter(preset, updated.get()));
                 }
@@ -326,6 +328,10 @@ final class RuleMenu extends Menu {
                 }
             }
             case DATA -> {
+                if (value != null && !ItemFilter.validData(value)) {
+                    gui.send(player, Message.ERROR_UNKNOWN_OPTION, Placeholder.of("input", "data:" + value));
+                    return Optional.empty();
+                }
                 int equals = value == null ? -1 : value.indexOf('=');
                 dataKey = equals < 0 ? value : value.substring(0, equals);
                 dataValue = equals < 0 ? null : value.substring(equals + 1);

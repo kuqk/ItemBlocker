@@ -83,6 +83,9 @@ final class FilterCommand implements Subcommand {
             throw new CommandException(Message.ERROR_EMPTY_HAND);
         }
         ItemFilter filter = withOptions(context, base, options);
+        if (fromHand && filter.typeOnly() && options.get(Options.TYPE).isEmpty()) {
+            throw new CommandException(Message.FILTER_TYPE_ONLY);
+        }
         if (filter.isEmpty()) {
             throw new CommandException(Message.FILTER_EMPTY);
         }
@@ -145,6 +148,9 @@ final class FilterCommand implements Subcommand {
         String dataValue = base == null ? null : base.dataValue();
         Optional<String> data = options.get(Options.DATA);
         if (data.isPresent()) {
+            if (!ItemFilter.validData(data.get())) {
+                throw new CommandException(Message.ERROR_UNKNOWN_OPTION, Placeholder.of("input", "data:" + data.get()));
+            }
             int equals = data.get().indexOf('=');
             dataKey = equals < 0 ? data.get() : data.get().substring(0, equals);
             dataValue = equals < 0 ? null : data.get().substring(equals + 1);

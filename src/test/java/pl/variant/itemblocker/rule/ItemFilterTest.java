@@ -53,6 +53,17 @@ class ItemFilterTest {
     }
 
     @Test
+    void copyingIntegerDataKeepsTheFilterSpecific() {
+        NamespacedKey key = NamespacedKey.fromString("rpg:id");
+        ItemStack original = item(Material.STICK, meta -> meta.getPersistentDataContainer().set(key, PersistentDataType.INTEGER, 17));
+        ItemFilter copied = ItemFilter.of(original);
+        assertEquals("17", copied.dataValue());
+        assertTrue(copied.matches(original));
+        assertFalse(copied.matches(new ItemStack(Material.STICK)));
+        assertFalse(copied.matches(item(Material.STICK, meta -> meta.getPersistentDataContainer().set(key, PersistentDataType.INTEGER, 18))));
+    }
+
+    @Test
     void matchesPersistentDataWithAndWithoutValue() {
         NamespacedKey key = NamespacedKey.fromString("nexo:id");
         ItemStack ruby = item(Material.PAPER, meta -> meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, "ruby_sword"));

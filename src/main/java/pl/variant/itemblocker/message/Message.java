@@ -67,6 +67,7 @@ public enum Message {
     ERROR_RELOAD_FAILED("error.reload-failed"),
 
     ITEM_BLOCKED("item.blocked"),
+    ITEM_SCOPE_CONFLICT("item.scope-conflict"),
     ITEM_UPDATED("item.updated"),
     ITEM_UNBLOCKED("item.unblocked"),
     ITEM_NOT_BLOCKED("item.not-blocked"),
@@ -78,6 +79,7 @@ public enum Message {
     FILTER_REMOVED("filter.removed"),
     FILTER_UNKNOWN("filter.unknown"),
     FILTER_INVALID_ID("filter.invalid-id"),
+    FILTER_TYPE_ONLY("filter.type-only"),
     FILTER_EMPTY("filter.empty"),
 
     GROUP_SAVED("group.saved"),

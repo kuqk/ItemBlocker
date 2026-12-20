@@ -66,6 +66,7 @@ error:
   reload-failed: "{prefix}&cNeuladen fehlgeschlagen: &f{error}&c. Die bisherigen Regeln bleiben aktiv."
 
 item:
+  scope-conflict: "{prefix}&cDies würde weitere Aktionen in anderen Welten blockieren. Verwende eine separate Vorlage oder ändere die gesamte Regel mit /ib edit."
   blocked: "{prefix}&f{item} &aist in &e{preset} &ablockiert: &f{actions} &7(Welten: &f{worlds}&7)&a."
   updated: "{prefix}&f{item} &awurde in &e{preset} &ageändert: &f{actions} &7(Welten: &f{worlds}&7)&a."
   unblocked: "{prefix}&f{item} &aist in &e{preset} &anicht mehr blockiert."
@@ -76,6 +77,7 @@ limit:
   removed: "{prefix}&aLimits für &f{item} &ain &e{preset} &aentfernt."
 
 filter:
+  type-only: "{prefix}&cDieser Filter würde alle Gegenstände dieses Typs erfassen. Bestätige mit /ib filter add <id> type:<item>."
   saved: "{prefix}&aFilter &e{filter} &ain &e{preset} &agespeichert: &f{match}&a, blockiert &f{actions} &7in &f{worlds}&a."
   removed: "{prefix}&aFilter &e{filter} &aaus &e{preset} &aentfernt."
   unknown: "{prefix}&cPreset &e{preset} &chat keinen Filter &f{filter}&c."

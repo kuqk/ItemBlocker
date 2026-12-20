@@ -23,7 +23,7 @@ Values with spaces go in double quotes: `name:"Sword of Kings"`.
 /ib filter add excalibur hand actions:use,drop
 ```
 
-`hand` copies the item's type, custom name, custom model data and first plugin data entry. Options next to `hand` replace what was copied.
+`hand` copies the item's type, custom name, custom model data and first string or integer plugin data entry in key order. Options next to `hand` replace what was copied. If only the type could be copied, use an explicit `type:` to confirm that every item of that type should match.
 
 In the menu, open a preset, then **Item filters**, and click an item in your own inventory. The filter is named after the item and opens in the editor, where every criterion can be changed.
 

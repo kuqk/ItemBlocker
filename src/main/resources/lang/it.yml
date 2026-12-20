@@ -66,6 +66,7 @@ error:
   reload-failed: "{prefix}&cImpossibile ricaricare: &f{error}&c. Le regole precedenti restano attive."
 
 item:
+  scope-conflict: "{prefix}&cQuesta modifica bloccherebbe altre azioni in altri mondi. Usa un altro preset o modifica tutta la regola con /ib edit."
   blocked: "{prefix}&f{item} &aè bloccato in &e{preset}&a: &f{actions} &7in &f{worlds}&a."
   updated: "{prefix}&f{item} &aè stato aggiornato in &e{preset}&a: &f{actions} &7in &f{worlds}&a."
   unblocked: "{prefix}&f{item} &anon è più bloccato in &e{preset}&a."
@@ -76,6 +77,7 @@ limit:
   removed: "{prefix}&aRimossi i limiti di &f{item} &ain &e{preset}&a."
 
 filter:
+  type-only: "{prefix}&cQuesto filtro includerebbe tutti gli oggetti di questo tipo. Conferma con /ib filter add <id> type:<item>."
   saved: "{prefix}&aFiltro &e{filter} &asalvato in &e{preset}&a: &f{match}&a, blocca &f{actions} &7in &f{worlds}&a."
   removed: "{prefix}&aFiltro &e{filter} &arimosso da &e{preset}&a."
   unknown: "{prefix}&cIl preset &e{preset} &cnon ha il filtro &f{filter}&c."

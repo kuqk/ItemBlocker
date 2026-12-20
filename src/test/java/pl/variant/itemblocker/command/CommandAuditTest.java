@@ -39,6 +39,37 @@ class CommandAuditTest extends PluginTest {
     }
 
     @Test
+    void malformedOptionsDoNotCreateBroaderRules() {
+        for (String request : List.of("block stick actions:all,unknown", "block stick worlds:,", "block stick worlds:world,",
+                "filter add bad type:stick data:=17", "filter add bad type:stick data:rpg:id=",
+                "filter add bad type:stick name:\"Long Name actions:pickup", "filter add bad name:Ruby\"")) {
+            console("ib " + request);
+            assertTrue(plugin.rules().rules().defaultPreset().items().isEmpty(), request);
+            assertTrue(plugin.rules().rules().defaultPreset().filters().isEmpty(), request);
+        }
+    }
+
+    @Test
+    void differentActionsInDifferentWorldsRequireSeparatePresets() {
+        console("ib block tnt actions:place worlds:world");
+        List<String> response = console("ib block tnt actions:drop worlds:world_nether");
+        assertTrue(response.get(0).contains("separate preset"), response.toString());
+        assertEquals(new ItemRule(Set.of(Action.PLACE), WorldScope.of(List.of("world"))),
+                plugin.rules().rules().defaultPreset().item(Material.TNT).orElseThrow());
+    }
+
+    @Test
+    void showUsesTheIntersectionWithPresetWorlds() {
+        console("ib preset edit default worlds arena");
+        console("ib block tnt actions:place");
+        assertTrue(console("ib show tnt").get(1).endsWith("in arena"));
+        console("ib edit tnt worlds:arena,lobby");
+        assertTrue(console("ib show tnt").get(1).endsWith("in arena"));
+        console("ib edit tnt worlds:lobby");
+        assertTrue(console("ib show tnt").get(1).endsWith("in none"));
+    }
+
+    @Test
     void blockBypassNoneRevokesAnExistingRuleExemption() {
         console("ib block tnt actions:place bypass:vip.tnt");
         assertEquals("vip.tnt", plugin.rules().rules().defaultPreset().item(Material.TNT)

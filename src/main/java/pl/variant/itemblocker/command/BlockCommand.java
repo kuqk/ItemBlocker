@@ -73,7 +73,15 @@ final class BlockCommand implements Subcommand {
         );
         boolean existed = context.rules().preset(presetName).flatMap(preset -> preset.item(material)).isPresent();
         Preset preset = context.updatePreset(presetName, current -> {
-            ItemRule merged = current.item(material).map(rule -> rule.merge(added)).orElse(added);
+            ItemRule merged = current.item(material).map(rule -> {
+                ItemRule requested = options.get(Options.WORLDS).isPresent() ? added : added.withScope(rule.scope());
+                ItemRule combined = rule.merge(requested);
+                if ((!combined.scope().equals(rule.scope()) && !requested.actions().containsAll(rule.actions()))
+                        || (!combined.scope().equals(requested.scope()) && !rule.actions().containsAll(requested.actions()))) {
+                    throw new CommandException(Message.ITEM_SCOPE_CONFLICT);
+                }
+                return combined;
+            }).orElse(added);
             if (options.get(Options.BYPASS).isPresent()) {
                 merged = merged.withBypassPermission(added.bypassPermission());
             }

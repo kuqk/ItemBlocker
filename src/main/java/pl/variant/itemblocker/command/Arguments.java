@@ -100,16 +100,17 @@ final class Arguments {
      */
     static Set<Action> actions(String input) {
         EnumSet<Action> actions = EnumSet.noneOf(Action.class);
-        for (String key : input.split(",")) {
+        for (String key : entries(input)) {
             String trimmed = key.trim();
             if (trimmed.equalsIgnoreCase(ALL)) {
-                return EnumSet.allOf(Action.class);
+                actions.addAll(EnumSet.allOf(Action.class));
+                continue;
             }
             if (trimmed.equalsIgnoreCase(Action.OBTAIN_KEYWORD)) {
                 actions.addAll(Action.OBTAIN);
                 continue;
             }
-            if (trimmed.equalsIgnoreCase(NONE) || trimmed.isEmpty()) {
+            if (trimmed.equalsIgnoreCase(NONE)) {
                 continue;
             }
 
@@ -125,15 +126,23 @@ final class Arguments {
     /**
      * Parses a comma separated list of worlds, where {@value #ALL} means every world.
      */
+    private static List<String> entries(String input) {
+        List<String> entries = List.of(input.split(",", -1));
+        if (entries.stream().anyMatch(String::isBlank)) {
+            throw new CommandException(Message.ERROR_UNKNOWN_OPTION, Placeholder.of("input", input));
+        }
+        return entries;
+    }
+
     static WorldScope worlds(String input) {
-        return WorldScope.of(List.of(input.split(",")));
+        return WorldScope.of(entries(input));
     }
 
     /**
      * Parses a comma separated list of WorldGuard regions, where {@value #ALL} means everywhere.
      */
     static RegionScope regions(String input) {
-        return RegionScope.of(List.of(input.split(",")));
+        return RegionScope.of(entries(input));
     }
 
     /**

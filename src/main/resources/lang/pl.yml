@@ -66,6 +66,7 @@ error:
   reload-failed: "{prefix}&cNie udało się przeładować: &f{error}&c. Poprzednie reguły nadal działają."
 
 item:
+  scope-conflict: "{prefix}&cTa zmiana zablokowałaby dodatkowe akcje w innych światach. Użyj osobnego presetu albo zmień całą regułę przez /ib edit."
   blocked: "{prefix}&aZablokowano &f{item} &aw &e{preset}&a: &f{actions} &7(światy: &f{worlds}&7)&a."
   updated: "{prefix}&aZmieniono &f{item} &aw &e{preset}&a: &f{actions} &7(światy: &f{worlds}&7)&a."
   unblocked: "{prefix}&aOdblokowano &f{item} &aw &e{preset}&a."
@@ -76,6 +77,7 @@ limit:
   removed: "{prefix}&aUsunięto limity dla &f{item} &aw &e{preset}&a."
 
 filter:
+  type-only: "{prefix}&cTen filtr objąłby wszystkie przedmioty tego typu. Aby to potwierdzić, użyj /ib filter add <id> type:<item>."
   saved: "{prefix}&aZapisano filtr &e{filter} &aw &e{preset}&a: &f{match}&a, blokuje &f{actions} &7w &f{worlds}&a."
   removed: "{prefix}&aUsunięto filtr &e{filter} &az &e{preset}&a."
   unknown: "{prefix}&cPreset &e{preset} &cnie ma filtra &f{filter}&c."

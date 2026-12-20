@@ -357,6 +357,11 @@ public final class RuleFile {
             }
 
             String data = filterSection.getString("data");
+            if ((data != null && !ItemFilter.validData(data))
+                    || (filterSection.contains("model") && !filterSection.isInt("model"))) {
+                warn("Skipping filter '" + id + "' in preset " + preset + ": invalid data or model");
+                continue;
+            }
             int equals = data == null ? -1 : data.indexOf('=');
             ItemFilter filter = new ItemFilter(
                     type.orElse(null),

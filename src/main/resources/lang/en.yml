@@ -66,6 +66,7 @@ error:
   reload-failed: "{prefix}&cCould not reload: &f{error}&c. The previous rules stay active."
 
 item:
+  scope-conflict: "{prefix}&cThis would block extra actions in other worlds. Use a separate preset or change the full rule with /ib edit."
   blocked: "{prefix}&aBlocked &f{item} &ain &e{preset}&a: &f{actions} &7in &f{worlds}&a."
   updated: "{prefix}&aUpdated &f{item} &ain &e{preset}&a: &f{actions} &7in &f{worlds}&a."
   unblocked: "{prefix}&aUnblocked &f{item} &ain &e{preset}&a."
@@ -76,6 +77,7 @@ limit:
   removed: "{prefix}&aRemoved the limits for &f{item} &ain &e{preset}&a."
 
 filter:
+  type-only: "{prefix}&cThis would match every item of this type. Use /ib filter add <id> type:<item> to confirm."
   saved: "{prefix}&aSaved filter &e{filter} &ain &e{preset}&a: &f{match}&a, blocks &f{actions} &7in &f{worlds}&a."
   removed: "{prefix}&aRemoved filter &e{filter} &afrom &e{preset}&a."
   unknown: "{prefix}&cPreset &e{preset} &chas no filter &f{filter}&c."

@@ -67,6 +67,10 @@ final class FiltersMenu extends ListMenu<String> {
         if (filter == null || preset.isEmpty()) {
             return;
         }
+        if (filter.typeOnly()) {
+            gui.send(player, Message.FILTER_TYPE_ONLY);
+            return;
+        }
         String id = idFor(filter, preset.get());
         if (gui.updatePreset(player, presetName, current -> current.withFilter(id, new FilterRule(filter, ItemRule.blockEverything())))) {
             gui.open(player, editor(id));

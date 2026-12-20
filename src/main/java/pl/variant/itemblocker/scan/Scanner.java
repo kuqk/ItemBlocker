@@ -55,21 +55,19 @@ public final class Scanner {
     public void scanPlayers(Collection<? extends Player> targets, Set<Action> actions, ScanMode mode,
                             Consumer<List<Finding>> done, Consumer<IOException> failed) {
         Collector collector = new Collector(targets.size(), done, failed);
-        for (Player player : targets) {
-            players.runForPlayer(player, () -> {
-                List<Finding> found = new ArrayList<>();
-                try {
-                    if (player.isOnline()) {
-                        found.addAll(inspect(player.getName(), player.getInventory(), player.getLocation(), player, actions, mode));
-                        found.addAll(inspect(player.getName(), player.getEnderChest(), player.getLocation(), player, actions, mode));
-                    }
-                } catch (UncheckedIOException exception) {
-                    collector.failed(exception.getCause());
-                } finally {
-                    collector.add(found);
+        players.runForPlayers(targets, player -> {
+            List<Finding> found = new ArrayList<>();
+            try {
+                if (player.isOnline()) {
+                    found.addAll(inspect(player.getName(), player.getInventory(), player.getLocation(), player, actions, mode));
+                    found.addAll(inspect(player.getName(), player.getEnderChest(), player.getLocation(), player, actions, mode));
                 }
-            }, () -> collector.add(List.of()));
-        }
+            } catch (UncheckedIOException exception) {
+                collector.failed(exception.getCause());
+            } finally {
+                collector.add(found);
+            }
+        }, () -> collector.add(List.of()));
     }
 
     /**

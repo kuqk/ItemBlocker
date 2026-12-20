@@ -11,7 +11,10 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
     maven("https://maven.enginehub.org/repo/")
-    maven("https://repo.extendedclip.com/releases/")
+    exclusiveContent {
+        forRepository { maven("https://api.modrinth.com/maven/") }
+        filter { includeModule("maven.modrinth", "placeholderapi") }
+    }
 }
 
 // Code that needs Paper-only API lives in its own source set. The main source set compiles
@@ -45,6 +48,7 @@ dependencies {
     "modernCompileOnly"(libs.spigot.api)
     "integrationsCompileOnly"(libs.worldguard.bukkit)
     "integrationsCompileOnly"(libs.placeholderapi)
+    "integrationsCompileOnly"(libs.jetbrains.annotations)
 
     testImplementation(libs.paper.api)
     testImplementation(libs.mockbukkit)

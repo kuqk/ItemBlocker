@@ -15,7 +15,8 @@ spigot-api = { module = "org.spigotmc:spigot-api", version.ref = "spigot-api" }
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
 mockbukkit = { module = "org.mockbukkit.mockbukkit:mockbukkit-v1.21", version.ref = "mockbukkit" }
 worldguard-bukkit = { module = "com.sk89q.worldguard:worldguard-bukkit", version.ref = "worldguard" }
-placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }
+placeholderapi = { module = "maven.modrinth:placeholderapi", version.ref = "placeholderapi" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version = "26.0.2-1" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }

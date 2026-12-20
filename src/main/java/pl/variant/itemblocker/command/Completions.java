@@ -92,13 +92,17 @@ final class Completions {
             return matching(current, unused);
         }
 
-        String key = current.substring(0, separator);
+        String key = current.substring(0, separator).toLowerCase(Locale.ROOT);
+        if (!keys.contains(key)) {
+            return List.of();
+        }
         String value = current.substring(separator + 1);
         List<String> values = switch (key) {
             case Options.ACTIONS -> commaSeparated(value, Stream.concat(
                     Stream.of(Arguments.ALL, Action.OBTAIN_KEYWORD, Arguments.NONE),
                     Arrays.stream(Action.values()).map(Action::key)).toList());
             case Options.WORLDS -> commaSeparated(value, worlds(context));
+            case Options.WORLD -> matching(value, context.plugin().getServer().getWorlds().stream().map(world -> world.getName()).toList());
             case Options.PRESET -> presets(context, value);
             case Options.LEVEL -> matching(value, LEVELS);
             case Options.MODE -> matching(value, Arrays.stream(EnchantmentMode.values()).map(EnchantmentMode::key).toList());

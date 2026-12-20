@@ -33,7 +33,8 @@ final class ScanCommand implements Subcommand {
     private static final String CONTAINERS = "containers";
     private static final String REMOVE = "remove";
     private static final String CONFISCATE = "confiscate";
-    private static final String USAGE = "scan <players|containers> [remove|confiscate] [actions:] [radius:] [world:]";
+    private static final String USAGE = "scan <players|containers> [remove|confiscate] [actions:]";
+    private static final String CONTAINER_USAGE = "scan containers [remove|confiscate] [actions:] [radius:<chunks>|world:<name>]";
     private static final int DEFAULT_RADIUS = 4;
     private static final int MAX_RADIUS = 16;
     private static final int MAX_LINES = 15;
@@ -66,7 +67,11 @@ final class ScanCommand implements Subcommand {
             mode = ScanMode.CONFISCATE;
             rest.remove(0);
         }
-        Options options = Options.parse(rest, Set.of(Options.ACTIONS, Options.RADIUS, Options.WORLD));
+        Options options = Options.parse(rest, target.equals(CONTAINERS)
+                ? Set.of(Options.ACTIONS, Options.RADIUS, Options.WORLD) : Set.of(Options.ACTIONS));
+        if (options.get(Options.RADIUS).isPresent() && options.get(Options.WORLD).isPresent()) {
+            throw context.usage(CONTAINER_USAGE);
+        }
         Set<Action> actions = options.get(Options.ACTIONS).map(Arguments::actions).orElseGet(() -> EnumSet.of(Action.PICKUP));
 
         ScanMode chosen = mode;
@@ -101,7 +106,10 @@ final class ScanCommand implements Subcommand {
             }
 
             Player player = context.requirePlayer();
-            int radius = options.get(Options.RADIUS).map(Arguments::limit).map(value -> Math.min(MAX_RADIUS, value)).orElse(DEFAULT_RADIUS);
+            int radius = options.get(Options.RADIUS).map(Arguments::limit).orElse(DEFAULT_RADIUS);
+            if (radius < 1 || radius > MAX_RADIUS) {
+                throw context.usage(CONTAINER_USAGE);
+            }
             Chunk center = player.getLocation().getChunk();
             List<Chunk> chunks = new ArrayList<>();
             for (int x = center.getX() - radius; x <= center.getX() + radius; x++) {
@@ -162,7 +170,16 @@ final class ScanCommand implements Subcommand {
         if (args.size() == 1) {
             return Completions.matching(args.get(0), List.of(PLAYERS, CONTAINERS));
         }
-        List<String> options = new ArrayList<>(Completions.options(context, List.of(Options.ACTIONS, Options.RADIUS, Options.WORLD)));
+        List<String> keys = new ArrayList<>(List.of(Options.ACTIONS));
+        if (args.get(0).equalsIgnoreCase(CONTAINERS) && args.subList(1, args.size() - 1).stream()
+                .map(arg -> arg.toLowerCase(Locale.ROOT))
+                .noneMatch(arg -> arg.startsWith(Options.RADIUS + ":") || arg.startsWith(Options.WORLD + ":"))) {
+            if (context.sender() instanceof Player) {
+                keys.add(Options.RADIUS);
+            }
+            keys.add(Options.WORLD);
+        }
+        List<String> options = new ArrayList<>(Completions.options(context, keys));
         if (args.size() == 2) {
             options.addAll(0, Completions.matching(args.get(1), List.of(REMOVE, CONFISCATE)));
         }

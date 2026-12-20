@@ -11,6 +11,10 @@ public interface PlayerScheduler {
 
     void runNextTick(Player player, Runnable task);
 
+    default void runNextTick(Player player, Runnable task, Runnable retired) {
+        runNextTick(player, task);
+    }
+
     /**
      * Uses the Bukkit scheduler, which runs everything on the main thread. Folia has no main thread,
      * so Paper servers use the player's own scheduler instead.

@@ -68,7 +68,7 @@ public final class Scanner {
                 } finally {
                     collector.add(found);
                 }
-            });
+            }, () -> collector.add(List.of()));
         }
     }
 

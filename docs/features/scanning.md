@@ -4,7 +4,7 @@ Rules stop new actions. Items players got before a rule existed stay where they 
 
 ```
 /ib scan players [remove|confiscate] [actions:...]
-/ib scan containers [remove|confiscate] [actions:...] [radius:<chunks>] [world:<name>]
+/ib scan containers [remove|confiscate] [actions:...] [radius:<chunks>|world:<name>]
 ```
 
 It needs `itemblocker.scan`.
@@ -16,7 +16,7 @@ It needs `itemblocker.scan`.
 | `players` | the inventory, armor, off hand and ender chest of every online player |
 | `containers` | chests, barrels, shulker boxes, hoppers and other containers in loaded chunks around you (`radius:`, 4 chunks by default, at most 16), or in a whole world with `world:<name>` |
 
-From the console, `containers` needs `world:`.
+From the console, `containers` needs `world:`. Use either a radius of 1–16 chunks or a whole world. Player scans reject both options. Invalid combinations stop the scan before it touches any items.
 
 ## What counts as forbidden
 

@@ -30,7 +30,19 @@ public final class PaperExtension implements PlatformExtension, Listener {
 
     @Override
     public PlayerScheduler scheduler(Plugin plugin) {
-        return (player, task) -> player.getScheduler().run(plugin, scheduled -> task.run(), null);
+        return new PlayerScheduler() {
+            @Override
+            public void runNextTick(Player player, Runnable task) {
+                player.getScheduler().run(plugin, scheduled -> task.run(), null);
+            }
+
+            @Override
+            public void runNextTick(Player player, Runnable task, Runnable retired) {
+                if (player.getScheduler().run(plugin, scheduled -> task.run(), retired) == null) {
+                    retired.run();
+                }
+            }
+        };
     }
 
     @Override

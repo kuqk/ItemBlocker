@@ -1,8 +1,10 @@
 package pl.variant.itemblocker.scan;
 
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
+import pl.variant.itemblocker.platform.PlayerScheduler;
 import pl.variant.itemblocker.rule.Action;
 import pl.variant.itemblocker.testing.PluginTest;
 
@@ -19,6 +21,29 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ScannerTest extends PluginTest {
 
     private static final Set<Action> PICKUP = EnumSet.of(Action.PICKUP);
+
+    @Test
+    void retiredPlayerDoesNotHoldUpTheReportForEveryoneElse() {
+        Player leaving = server.addPlayer();
+        PlayerScheduler scheduler = new PlayerScheduler() {
+            @Override
+            public void runNextTick(Player target, Runnable task) {
+                task.run();
+            }
+
+            @Override
+            public void runNextTick(Player target, Runnable task, Runnable retired) {
+                (target == leaving ? retired : task).run();
+            }
+        };
+        Scanner scanner = new Scanner(plugin.enforcement().restrictions(), scheduler, (chunk, job) -> job.run(), plugin.confiscated());
+        block(Material.TNT, Action.PICKUP);
+        player.getInventory().setItem(0, new ItemStack(Material.TNT));
+        List<List<Finding>> reports = new ArrayList<>();
+        scanner.scanPlayers(List.of(player, leaving), PICKUP, ScanMode.REPORT, reports::add);
+        assertEquals(1, reports.size());
+        assertEquals(player.getName(), reports.get(0).get(0).holder());
+    }
 
     @Test
     void reportsWithoutTouchingTheItems() {

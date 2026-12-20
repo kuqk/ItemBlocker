@@ -24,6 +24,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CommandAuditTest extends PluginTest {
 
     @Test
+    void invalidScanScopesNeverStartOrMoveItems() {
+        block(Material.TNT, Action.PICKUP);
+        ItemStack original = new ItemStack(Material.TNT, 7);
+        player.getInventory().setItem(0, original.clone());
+        for (String request : List.of("players remove world:nonexistent", "players confiscate radius:abc",
+                "containers remove world:world radius:1", "containers confiscate radius:abc world:world")) {
+            List<String> output = console("ib scan " + request);
+            assertTrue(output.stream().anyMatch(line -> line.contains("Unknown option") || line.contains("Usage:")), output.toString());
+        }
+        server.getScheduler().performTicks(2);
+        assertEquals(original, player.getInventory().getItem(0));
+        assertTrue(plugin.confiscated().owners().isEmpty());
+    }
+
+    @Test
     void blockBypassNoneRevokesAnExistingRuleExemption() {
         console("ib block tnt actions:place bypass:vip.tnt");
         assertEquals("vip.tnt", plugin.rules().rules().defaultPreset().item(Material.TNT)

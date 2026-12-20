@@ -2,6 +2,7 @@ package pl.variant.itemblocker.gui;
 
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import pl.variant.itemblocker.message.Message;
 import pl.variant.itemblocker.rule.Preset;
@@ -18,6 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MenuPaginationTest extends PluginTest {
+
+    @BeforeEach
+    void grantAccess() {
+        player.setOp(true);
+    }
 
     @Test
     void presetsBeyondTheFirstFortyFiveCanBeOpenedAndNavigationReturnsToTheFirstPage() {

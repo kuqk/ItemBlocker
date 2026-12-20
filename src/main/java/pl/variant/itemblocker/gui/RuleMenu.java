@@ -222,7 +222,7 @@ final class RuleMenu extends Menu {
                 }
             }
             case REMOVE -> {
-                if (gui.updatePreset(player, presetName, target::without)) {
+                if (click == ClickType.LEFT && gui.updatePreset(player, presetName, target::without)) {
                     gui.open(player, back.get());
                 }
             }

@@ -16,6 +16,7 @@ class MenuAuditTest extends PluginTest {
 
     @Test
     void pressingAHotbarKeyDoesNotDeleteAnEnchantmentRestriction() {
+        player.setOp(true);
         blockEnchantment("sharpness", 5);
         LevelsMenu menu = new LevelsMenu(plugin.gui(), "default", LevelsMenu.Kind.ENCHANTMENTS, 0);
         menu.open(player);

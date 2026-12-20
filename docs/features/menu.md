@@ -1,6 +1,6 @@
 # The menu
 
-`/ib gui` sets up nearly everything without commands. It needs `itemblocker.gui`.
+`/ib gui` sets up nearly everything without commands. Opening the menu requires `itemblocker.use` and `itemblocker.gui`. Each change also needs the [corresponding command permission](../reference/commands.md), including `itemblocker.preset` for templates. Removing an item rule together with its limits requires both `itemblocker.remove` and `itemblocker.limit`.
 
 ## Presets
 

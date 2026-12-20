@@ -4,6 +4,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
@@ -22,6 +23,11 @@ public final class MenuListener implements Listener {
         }
 
         event.setCancelled(true);
+        ClickType click = event.getClick();
+        if (!Gui.canOpen(player) || (click != ClickType.LEFT && click != ClickType.RIGHT
+                && click != ClickType.SHIFT_LEFT && click != ClickType.SHIFT_RIGHT)) {
+            return;
+        }
         Inventory clicked = event.getClickedInventory();
         if (clicked == event.getInventory()) {
             menu.click(player, event.getSlot(), event.getClick());

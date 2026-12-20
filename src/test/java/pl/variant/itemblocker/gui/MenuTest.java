@@ -41,6 +41,7 @@ class MenuTest extends PluginTest {
 
     @BeforeEach
     void createGui() {
+        player.setOp(true);
         PlayerScheduler scheduler = PlayerScheduler.bukkit(plugin);
         prompt = new ChatPrompt(scheduler);
         gui = new Gui(plugin.rules(), plugin.messages(), scheduler, prompt, plugin.regions(), plugin.templates().all());
@@ -334,6 +335,35 @@ class MenuTest extends PluginTest {
 
         menu.click(player, PresetMenu.DELETE, ClickType.SHIFT_RIGHT);
         assertTrue(plugin.rules().rules().preset("event").isEmpty());
+    }
+
+    @Test
+    void removingAnItemAndItsLimitsRequiresBothPermissions() {
+        block(Material.TNT, Action.PLACE);
+        updateDefault(preset -> preset.withLimit(Material.TNT, new ItemLimit(4, 8)));
+        RuleMenu menu = itemEditor(Material.TNT);
+        menu.click(player, RuleMenu.REMOVE, ClickType.NUMBER_KEY);
+        assertTrue(defaults().item(Material.TNT).isPresent());
+        player.addAttachment(plugin, "itemblocker.limit", false);
+        menu.click(player, RuleMenu.REMOVE, ClickType.LEFT);
+        assertTrue(defaults().item(Material.TNT).isPresent());
+        assertEquals(8, defaults().limit(Material.TNT).inventory());
+    }
+
+    @Test
+    void revokedPermissionsPreventDelayedEditsAndTemplateCreation() {
+        SettingsMenu settings = new SettingsMenu(gui, "default");
+        settings.open(player);
+        settings.click(player, SettingsMenu.DESCRIPTION, ClickType.LEFT);
+        var access = player.addAttachment(plugin, "itemblocker.gui", false);
+        answer("not allowed");
+        assertEquals("", defaults().description());
+        access.setPermission("itemblocker.gui", true);
+        access.setPermission("itemblocker.preset", false);
+        TemplatesMenu templates = new TemplatesMenu(gui);
+        templates.open(player);
+        templates.click(player, TemplatesMenu.FIRST, ClickType.LEFT);
+        assertEquals(1, plugin.rules().rules().presets().size());
     }
 
     @Test

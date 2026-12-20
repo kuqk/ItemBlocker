@@ -51,6 +51,9 @@ public abstract class Menu implements InventoryHolder {
     }
 
     void open(Player player) {
+        if (!Gui.canOpen(player)) {
+            return;
+        }
         render();
         player.openInventory(getInventory());
     }

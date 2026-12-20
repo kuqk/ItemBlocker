@@ -6,6 +6,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import pl.variant.itemblocker.command.CommandException;
+import pl.variant.itemblocker.command.Permissions;
 import pl.variant.itemblocker.integration.Regions;
 import pl.variant.itemblocker.message.Formats;
 import pl.variant.itemblocker.message.Message;
@@ -67,6 +69,10 @@ public final class Gui {
     /**
      * Opens a menu on the next tick. Opening an inventory from inside a click is not allowed.
      */
+    static boolean canOpen(Player player) {
+        return player.hasPermission(Permissions.USE) && player.hasPermission(Permissions.GUI);
+    }
+
     void open(Player player, Menu menu) {
         scheduler.runNextTick(player, () -> menu.open(player));
     }
@@ -95,7 +101,7 @@ public final class Gui {
      * A menu for picking loaded worlds by clicking them.
      */
     Menu worldPicker(Player player, Supplier<Set<String>> selected, Consumer<Set<String>> save, Supplier<Menu> back) {
-        List<String> worlds = player.getServer().getWorlds().stream().map(World::getName).toList();
+        List<String> worlds = player.getServer().getWorlds().stream().map(world -> world.getName()).toList();
         return new NamePickerMenu(this, Message.GUI_WORLDS_TITLE, worlds, name -> worldIcon(player, name), selected, save, back);
     }
 
@@ -138,16 +144,76 @@ public final class Gui {
      * @return whether the change was saved
      */
     boolean updatePreset(Player player, String name, UnaryOperator<Preset> change) {
-        return updateRules(player, book -> book.preset(name).map(preset -> book.with(change.apply(preset))).orElse(book));
+        return save(player, book -> {
+            Preset before = book.preset(name).orElseThrow(() ->
+                    new CommandException(Message.ERROR_UNKNOWN_PRESET, Placeholder.of("preset", name)));
+            Preset after = change.apply(before);
+            if (!before.description().equals(after.description()) || !before.reason().equals(after.reason())
+                    || !before.scope().equals(after.scope()) || !before.regions().equals(after.regions())) {
+                require(player, Permissions.PRESET);
+            }
+            if (!before.limits().equals(after.limits())) {
+                require(player, Permissions.LIMIT);
+            }
+            if (!before.filters().equals(after.filters())) {
+                require(player, Permissions.FILTER);
+            }
+            if (!before.groups().equals(after.groups())) {
+                require(player, Permissions.GROUP);
+            }
+            if (!before.allowed().equals(after.allowed())) {
+                require(player, Permissions.ALLOW);
+            }
+            if (!before.enchantments().equals(after.enchantments())) {
+                require(player, Permissions.ENCHANTMENT);
+            }
+            if (!before.effects().equals(after.effects())) {
+                require(player, Permissions.POTION);
+            }
+            if (!before.items().equals(after.items())) {
+                before.items().forEach((item, rule) -> {
+                    if (!after.items().containsKey(item)) {
+                        require(player, Permissions.REMOVE);
+                    } else if (!rule.equals(after.items().get(item))) {
+                        require(player, Permissions.EDIT);
+                    }
+                });
+                if (!before.items().keySet().containsAll(after.items().keySet())) {
+                    require(player, Permissions.ADD);
+                }
+            }
+            return book.with(after);
+        });
     }
 
     /**
      * Applies and saves a change to the rules, as {@link #updatePreset}.
      */
     boolean updateRules(Player player, UnaryOperator<RuleBook> change) {
+        return save(player, book -> {
+            require(player, Permissions.PRESET);
+            return change.apply(book);
+        });
+    }
+
+    private static void require(Player player, String permission) {
+        if (!player.hasPermission(permission)) {
+            throw new CommandException(Message.ERROR_NO_PERMISSION);
+        }
+    }
+
+    private boolean save(Player player, UnaryOperator<RuleBook> change) {
         try {
-            rules.update(change);
+            rules.update(book -> {
+                require(player, Permissions.USE);
+                require(player, Permissions.GUI);
+                return change.apply(book);
+            });
             return true;
+        } catch (CommandException exception) {
+            messages.send(player, exception.userMessage(), exception.placeholders());
+            close(player);
+            return false;
         } catch (IOException exception) {
             messages.send(player, Message.ERROR_SAVE_FAILED, Placeholder.of("error", exception.getMessage()));
             close(player);

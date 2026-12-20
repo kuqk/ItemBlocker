@@ -12,7 +12,6 @@ import pl.variant.itemblocker.rule.ItemRule;
 import pl.variant.itemblocker.rule.LevelLimits;
 import pl.variant.itemblocker.rule.Preset;
 import pl.variant.itemblocker.rule.RegistryKeys;
-import pl.variant.itemblocker.rule.WorldScope;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -88,7 +87,7 @@ final class ShowCommand implements Subcommand {
                             Placeholder.of("preset", preset.name()),
                             Placeholder.of("filter", entry.getKey()),
                             Placeholder.of("actions", Formats.actions(context.messages(), entry.getValue().rule().actions())),
-                            Placeholder.of("worlds", worlds(context, preset, entry.getValue().rule())));
+                            Placeholder.of("worlds", Formats.worlds(context.messages(), preset.scope(), entry.getValue().rule().scope())));
                 }
             }
         }
@@ -100,14 +99,6 @@ final class ShowCommand implements Subcommand {
      *
      * @return whether any rule or limit was shown
      */
-    private static String worlds(CommandContext context, Preset preset, ItemRule rule) {
-        if (rule.scope().isAll()) {
-            return Formats.worlds(context.messages(), preset.scope());
-        }
-        List<String> worlds = rule.scope().worlds().stream().filter(preset.scope()::includes).toList();
-        return worlds.isEmpty() ? context.render(Message.WORD_NONE) : Formats.worlds(context.messages(), WorldScope.of(worlds));
-    }
-
     private static boolean showItem(CommandContext context, Material material) {
         Placeholder item = Placeholder.item("item", material);
         context.send(Message.SHOW_ITEM_HEADER, item);
@@ -128,7 +119,7 @@ final class ShowCommand implements Subcommand {
                 context.send(Message.SHOW_ITEM_ENTRY,
                         Placeholder.of("preset", preset.name()),
                         Placeholder.of("actions", Formats.actions(context.messages(), rule.actions())),
-                        Placeholder.of("worlds", worlds(context, preset, rule)));
+                        Placeholder.of("worlds", Formats.worlds(context.messages(), preset.scope(), rule.scope())));
             }
         }
         for (Preset preset : context.rules().presets()) {

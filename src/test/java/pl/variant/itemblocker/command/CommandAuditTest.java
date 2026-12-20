@@ -61,8 +61,9 @@ class CommandAuditTest extends PluginTest {
     @Test
     void showUsesTheIntersectionWithPresetWorlds() {
         console("ib preset edit default worlds arena");
-        console("ib block tnt actions:place");
+        assertTrue(console("ib block tnt actions:place").get(0).endsWith("in arena."));
         assertTrue(console("ib show tnt").get(1).endsWith("in arena"));
+        assertTrue(console("ib list items").get(1).endsWith("in arena"));
         console("ib edit tnt worlds:arena,lobby");
         assertTrue(console("ib show tnt").get(1).endsWith("in arena"));
         console("ib edit tnt worlds:lobby");

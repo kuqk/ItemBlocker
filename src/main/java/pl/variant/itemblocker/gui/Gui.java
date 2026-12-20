@@ -242,7 +242,7 @@ public final class Gui {
         Set<Action> actions = rule.map(ItemRule::actions).orElseGet(() -> EnumSet.noneOf(Action.class));
         return lines(message,
                 Placeholder.of("actions", Formats.actions(messages, actions)),
-                Placeholder.of("worlds", Formats.worlds(messages, rule.map(ItemRule::scope).orElse(WorldScope.ALL))),
+                Placeholder.of("worlds", Formats.worlds(messages, preset.scope(), rule.map(ItemRule::scope).orElse(WorldScope.ALL))),
                 Placeholder.of("stack", Formats.limit(messages, limit.stack())),
                 Placeholder.of("inventory", Formats.limit(messages, limit.inventory())));
     }

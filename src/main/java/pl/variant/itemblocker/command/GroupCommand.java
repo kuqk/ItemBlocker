@@ -64,12 +64,12 @@ final class GroupCommand implements Subcommand {
                 options.get(Options.BYPASS).map(Arguments::bypassPermission).orElse(null));
         String presetName = Arguments.preset(context, options).name();
 
-        context.updatePreset(presetName, preset -> preset.withGroup(pattern, rule));
+        Preset updated = context.updatePreset(presetName, preset -> preset.withGroup(pattern, rule));
         context.send(Message.GROUP_SAVED,
                 Placeholder.of("group", pattern.text()),
                 Placeholder.of("preset", presetName),
                 Placeholder.of("actions", Formats.actions(context.messages(), rule.actions())),
-                Placeholder.of("worlds", Formats.worlds(context.messages(), rule.scope())));
+                Placeholder.of("worlds", Formats.worlds(context.messages(), updated.scope(), rule.scope())));
     }
 
     private static void remove(CommandContext context) {
@@ -93,7 +93,7 @@ final class GroupCommand implements Subcommand {
             preset.groups().forEach((pattern, rule) -> context.send(Message.LIST_GROUP_ENTRY,
                     Placeholder.of("group", pattern.text()),
                     Placeholder.of("actions", Formats.actions(context.messages(), rule.actions())),
-                    Placeholder.of("worlds", Formats.worlds(context.messages(), rule.scope()))));
+                    Placeholder.of("worlds", Formats.worlds(context.messages(), preset.scope(), rule.scope()))));
         }
     }
 

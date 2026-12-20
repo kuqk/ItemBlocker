@@ -67,7 +67,7 @@ final class EditCommand implements Subcommand {
                 Placeholder.item("item", material),
                 Placeholder.of("preset", preset.name()),
                 Placeholder.of("actions", Formats.actions(context.messages(), rule.actions())),
-                Placeholder.of("worlds", Formats.worlds(context.messages(), rule.scope())));
+                Placeholder.of("worlds", Formats.worlds(context.messages(), preset.scope(), rule.scope())));
     }
 
     @Override

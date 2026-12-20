@@ -36,7 +36,7 @@ final class GroupsMenu extends ListMenu<ItemPattern> {
         ItemRule rule = preset.groups().get(pattern);
         return Gui.icon(new GroupTarget(pattern).icon(preset), ChatColor.WHITE + pattern.text(), gui.lines(Message.GUI_GROUP_LORE,
                 Placeholder.of("actions", Formats.actions(gui.messages(), rule.actions())),
-                Placeholder.of("worlds", Formats.worlds(gui.messages(), rule.scope()))));
+                Placeholder.of("worlds", Formats.worlds(gui.messages(), preset.scope(), rule.scope()))));
     }
 
     @Override

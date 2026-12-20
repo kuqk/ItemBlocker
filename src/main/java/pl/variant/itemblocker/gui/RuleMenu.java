@@ -178,7 +178,7 @@ final class RuleMenu extends Menu {
     }
 
     private String worldsText(Preset preset) {
-        return Formats.worlds(gui.messages(), target.rule(preset).map(ItemRule::scope).orElse(WorldScope.ALL));
+        return Formats.worlds(gui.messages(), preset.scope(), target.rule(preset).map(ItemRule::scope).orElse(WorldScope.ALL));
     }
 
     private static List<String> withoutHints(List<String> lore) {

@@ -89,7 +89,7 @@ final class ListCommand implements Subcommand {
                 .forEach(entry -> context.send(Message.LIST_ITEM_ENTRY,
                         Placeholder.item("item", entry.getKey()),
                         Placeholder.of("actions", Formats.actions(context.messages(), entry.getValue().actions())),
-                        Placeholder.of("worlds", Formats.worlds(context.messages(), entry.getValue().scope()))));
+                        Placeholder.of("worlds", Formats.worlds(context.messages(), preset.scope(), entry.getValue().scope()))));
     }
 
     private static void listLimits(CommandContext context, Preset preset) {

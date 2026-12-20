@@ -43,7 +43,7 @@ final class FiltersMenu extends ListMenu<String> {
         return Gui.icon(new FilterTarget(id).icon(preset), ChatColor.WHITE + id, gui.lines(Message.GUI_FILTER_LORE,
                 Placeholder.of("match", rule.filter().describe()),
                 Placeholder.of("actions", Formats.actions(gui.messages(), rule.rule().actions())),
-                Placeholder.of("worlds", Formats.worlds(gui.messages(), rule.rule().scope()))));
+                Placeholder.of("worlds", Formats.worlds(gui.messages(), preset.scope(), rule.rule().scope()))));
     }
 
     @Override

@@ -95,13 +95,13 @@ final class FilterCommand implements Subcommand {
                 options.get(Options.WORLDS).map(Arguments::worlds).orElse(WorldScope.ALL),
                 options.get(Options.BYPASS).map(Arguments::bypassPermission).orElse(null));
         String presetName = Arguments.preset(context, options).name();
-        context.updatePreset(presetName, preset -> preset.withFilter(id, new FilterRule(filter, rule)));
+        Preset updated = context.updatePreset(presetName, preset -> preset.withFilter(id, new FilterRule(filter, rule)));
         context.send(Message.FILTER_SAVED,
                 Placeholder.of("filter", Preset.normalizeName(id)),
                 Placeholder.of("preset", presetName),
                 Placeholder.of("match", filter.describe()),
                 Placeholder.of("actions", Formats.actions(context.messages(), rule.actions())),
-                Placeholder.of("worlds", Formats.worlds(context.messages(), rule.scope())));
+                Placeholder.of("worlds", Formats.worlds(context.messages(), updated.scope(), rule.scope())));
     }
 
     private static void remove(CommandContext context) {
@@ -127,7 +127,7 @@ final class FilterCommand implements Subcommand {
                     Placeholder.of("filter", id),
                     Placeholder.of("match", rule.filter().describe()),
                     Placeholder.of("actions", Formats.actions(context.messages(), rule.rule().actions())),
-                    Placeholder.of("worlds", Formats.worlds(context.messages(), rule.rule().scope()))));
+                    Placeholder.of("worlds", Formats.worlds(context.messages(), preset.scope(), rule.rule().scope()))));
         }
     }
 

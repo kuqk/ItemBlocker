@@ -46,6 +46,14 @@ public final class Formats {
         return amount > 0 ? Integer.toString(amount) : messages.render(Message.WORD_NO_LIMIT);
     }
 
+    public static String worlds(Messages messages, WorldScope preset, WorldScope rule) {
+        if (rule.isAll()) {
+            return worlds(messages, preset);
+        }
+        String shared = rule.worlds().stream().filter(preset::includes).sorted().collect(Collectors.joining(", "));
+        return shared.isEmpty() ? messages.render(Message.WORD_NONE) : shared;
+    }
+
     public static String worlds(Messages messages, WorldScope scope) {
         if (scope.isAll()) {
             return messages.render(Message.WORD_ALL_WORLDS);

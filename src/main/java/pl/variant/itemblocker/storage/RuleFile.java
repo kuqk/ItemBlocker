@@ -26,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -93,6 +94,10 @@ public final class RuleFile {
 
     private final Path path;
     private final Logger logger;
+    private boolean complete;
+
+    record Loaded(RuleBook rules, boolean complete) {
+    }
 
     public RuleFile(Path path, Logger logger) {
         this.path = path;
@@ -116,12 +121,25 @@ public final class RuleFile {
         return parse(Files.readString(path, StandardCharsets.UTF_8));
     }
 
+    Loaded loadChecked() throws IOException {
+        Loaded loaded = parseChecked(Files.readString(path, StandardCharsets.UTF_8));
+        if (!loaded.complete()) {
+            logger.warning(path.getFileName() + " contains invalid entries. Writes are disabled until it is fixed and reloaded.");
+        }
+        return loaded;
+    }
+
     /**
      * Reads rules in the format of the file from text, such as the bundled preset templates.
      *
      * @throws IOException if the text is not valid YAML
      */
     public RuleBook parse(String content) throws IOException {
+        return parseChecked(content).rules();
+    }
+
+    private synchronized Loaded parseChecked(String content) throws IOException {
+        complete = true;
         YamlConfiguration yaml = literalKeysYaml();
         try {
             yaml.loadFromString(content);
@@ -131,17 +149,30 @@ public final class RuleFile {
 
         List<Preset> presets = new ArrayList<>();
         ConfigurationSection section = yaml.getConfigurationSection("presets");
-        if (section != null) {
-            for (String name : section.getKeys(false)) {
-                ConfigurationSection presetSection = section.getConfigurationSection(name);
-                if (!Preset.isValidName(name) || presetSection == null) {
-                    warn("Skipping preset '" + name + "': names may only use a-z, 0-9, _ and -");
-                    continue;
-                }
-                presets.add(readPreset(name, presetSection));
-            }
+        if (section == null) {
+            throw new IOException(path.getFileName() + ": expected a map of presets");
         }
-        return RuleBook.of(presets);
+        if (yaml.contains("config-version") && (!yaml.isInt("config-version") || yaml.getInt("config-version") > VERSION)) {
+            throw new IOException(path.getFileName() + ": unsupported config-version");
+        }
+        Set<String> names = new LinkedHashSet<>();
+        for (String name : section.getKeys(false)) {
+            ConfigurationSection presetSection = section.getConfigurationSection(name);
+            if (presetSection == null || !names.add(Preset.normalizeName(name))) {
+                throw new IOException(path.getFileName() + ": invalid or duplicate preset '" + name + "'");
+            }
+            if (!Preset.isValidName(name)) {
+                warn("Skipping preset '" + name + "': names may only use a-z, 0-9, _ and -");
+                continue;
+            }
+            for (String key : List.of("items", "groups", "limits", "filters", "enchantments", "potions")) {
+                if (presetSection.contains(key) && !presetSection.isConfigurationSection(key)) {
+                    throw new IOException(path.getFileName() + ": expected a map at presets." + name + "." + key);
+                }
+            }
+            presets.add(readPreset(name, presetSection));
+        }
+        return new Loaded(RuleBook.of(presets), complete);
     }
 
     /**
@@ -167,7 +198,7 @@ public final class RuleFile {
         }
     }
 
-    private Preset readPreset(String name, ConfigurationSection section) {
+    private Preset readPreset(String name, ConfigurationSection section) throws IOException {
         Map<Material, ItemRule> items = new LinkedHashMap<>();
         ConfigurationSection itemsSection = section.getConfigurationSection("items");
         if (itemsSection != null) {
@@ -188,11 +219,11 @@ public final class RuleFile {
                 name,
                 section.getString("description", ""),
                 section.getString("reason", ""),
-                readScope(section.get("worlds")),
-                RegionScope.of(YamlValues.strings(section.get("regions"))),
+                WorldScope.of(readList(section, "worlds")),
+                RegionScope.of(readList(section, "regions")),
                 items,
                 readGroups(section.getConfigurationSection("groups"), name),
-                readAllowed(section.get("allowed"), name),
+                readAllowed(readList(section, "allowed"), name),
                 readLimits(section.getConfigurationSection("limits"), name),
                 readFilters(section.getConfigurationSection("filters"), name),
                 readLevels(section.getConfigurationSection("enchantments"), name),
@@ -200,14 +231,14 @@ public final class RuleFile {
         );
     }
 
-    private ItemRule readRule(ConfigurationSection section, String preset, String key) {
+    private ItemRule readRule(ConfigurationSection section, String preset, String key) throws IOException {
         return new ItemRule(
-                readActions(section.get("actions"), preset, key),
-                readScope(section.get("worlds")),
+                section.contains("actions") ? readActions(readList(section, "actions"), preset, key) : EnumSet.allOf(Action.class),
+                WorldScope.of(readList(section, "worlds")),
                 section.getString("bypass-permission"));
     }
 
-    private Map<ItemPattern, ItemRule> readGroups(ConfigurationSection section, String preset) {
+    private Map<ItemPattern, ItemRule> readGroups(ConfigurationSection section, String preset) throws IOException {
         Map<ItemPattern, ItemRule> groups = new LinkedHashMap<>();
         if (section == null) {
             return groups;
@@ -225,23 +256,22 @@ public final class RuleFile {
         return groups;
     }
 
-    private Set<Material> readAllowed(Object value, String preset) {
+    private Set<Material> readAllowed(List<String> value, String preset) {
         Set<Material> allowed = new LinkedHashSet<>();
-        for (String key : YamlValues.strings(value)) {
+        for (String key : value) {
             ItemTypes.parse(key).ifPresentOrElse(allowed::add,
                     () -> warn("Skipping unknown allowed item '" + key + "' in preset " + preset));
         }
         return allowed;
     }
 
-    private EnumSet<Action> readActions(Object value, String preset, String item) {
-        List<String> keys = YamlValues.strings(value);
-        if (value == null || keys.stream().anyMatch(ALL::equalsIgnoreCase)) {
-            return EnumSet.allOf(Action.class);
-        }
-
+    private EnumSet<Action> readActions(List<String> keys, String preset, String item) {
         EnumSet<Action> actions = EnumSet.noneOf(Action.class);
         for (String key : keys) {
+            if (key.equalsIgnoreCase(ALL)) {
+                actions.addAll(EnumSet.allOf(Action.class));
+                continue;
+            }
             if (key.equalsIgnoreCase(Action.OBTAIN_KEYWORD)) {
                 actions.addAll(Action.OBTAIN);
                 continue;
@@ -254,8 +284,18 @@ public final class RuleFile {
         return actions;
     }
 
-    private static WorldScope readScope(Object value) {
-        return WorldScope.of(YamlValues.strings(value));
+    private static List<String> readList(ConfigurationSection section, String key) throws IOException {
+        Object value = section.get(key);
+        if (value == null) {
+            return List.of();
+        }
+        List<?> entries = value instanceof List<?> list ? list : List.of(value);
+        for (Object entry : entries) {
+            if (!(entry instanceof String text) || Arrays.stream(text.split(",", -1)).anyMatch(String::isBlank)) {
+                throw new IOException("Invalid " + key + " in " + section.getName());
+            }
+        }
+        return YamlValues.strings(value);
     }
 
     private static YamlConfiguration literalKeysYaml() {
@@ -286,7 +326,8 @@ public final class RuleFile {
 
             int stack = limitSection.getInt("stack", 0);
             int inventory = limitSection.getInt("inventory", 0);
-            if (stack < 0 || inventory < 0) {
+            if (stack < 0 || inventory < 0 || (limitSection.contains("stack") && !limitSection.isInt("stack"))
+                    || (limitSection.contains("inventory") && !limitSection.isInt("inventory"))) {
                 warn("Skipping limits for '" + key + "' in preset " + preset + ": limits must be whole numbers from 1");
                 continue;
             }
@@ -295,7 +336,7 @@ public final class RuleFile {
         return limits;
     }
 
-    private Map<String, FilterRule> readFilters(ConfigurationSection section, String preset) {
+    private Map<String, FilterRule> readFilters(ConfigurationSection section, String preset) throws IOException {
         Map<String, FilterRule> filters = new LinkedHashMap<>();
         if (section == null) {
             return filters;
@@ -345,7 +386,8 @@ public final class RuleFile {
             // A level on its own blocks; a section adds what to do with the item instead.
             ConfigurationSection detail = section.getConfigurationSection(key);
             int level = detail == null ? section.getInt(key, 0) : detail.getInt("level", 0);
-            if (level < 1) {
+            if (level < 1 || (detail == null ? !section.isInt(key) : !detail.isInt("level"))
+                    || (detail != null && detail.contains("mode") && !detail.isString("mode"))) {
                 warn("Skipping '" + key + "' in preset " + preset + ": the level must be a whole number from 1");
                 continue;
             }
@@ -439,6 +481,7 @@ public final class RuleFile {
     }
 
     private void warn(String message) {
+        complete = false;
         logger.warning(path.getFileName() + ": " + message);
     }
 }

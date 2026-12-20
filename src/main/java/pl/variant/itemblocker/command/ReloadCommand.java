@@ -35,6 +35,9 @@ final class ReloadCommand implements Subcommand {
         } catch (IOException exception) {
             throw new CommandException(Message.ERROR_RELOAD_FAILED, Placeholder.of("error", exception.getMessage()));
         }
+        if (!context.plugin().rules().writable()) {
+            throw new CommandException(Message.ERROR_RELOAD_FAILED, Placeholder.of("error", "rules.yml"));
+        }
         context.send(Message.RELOADED);
     }
 

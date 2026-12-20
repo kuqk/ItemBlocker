@@ -16,6 +16,7 @@ public final class RuleRepository {
     private final RuleFile file;
     private volatile RuleBook rules = RuleBook.empty();
     private volatile boolean writable;
+    private boolean initialized;
 
     public RuleRepository(RuleFile file) {
         this.file = file;
@@ -31,17 +32,20 @@ public final class RuleRepository {
      * @throws IOException if the file cannot be read or parsed; the current rules stay in place
      */
     public synchronized void reload() throws IOException {
+        writable = false;
         if (!file.exists()) {
             file.save(RuleBook.empty());
         }
-
-        try {
-            rules = file.load();
-            writable = true;
-        } catch (IOException exception) {
-            writable = false;
-            throw exception;
+        RuleFile.Loaded loaded = file.loadChecked();
+        if (loaded.complete() || !initialized) {
+            rules = loaded.rules();
+            initialized = true;
         }
+        writable = loaded.complete();
+    }
+
+    public boolean writable() {
+        return writable;
     }
 
     /**

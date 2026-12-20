@@ -58,6 +58,39 @@ class RuleRepositoryTest {
     }
 
     @Test
+    void invalidStructureKeepsTheLastGoodRulesAndDisablesWrites() throws IOException {
+        repository.reload();
+        repository.update(rules -> rules.with(Preset.empty("pvp")));
+        for (String yaml : new String[]{"", "presets: [bad]", "presets: {default: {items: []}}",
+                "presets: {default: {worlds: {bad: 1}}}", "config-version: 99\npresets: {}"}) {
+            Files.writeString(file.path(), yaml);
+            assertThrows(IOException.class, repository::reload, yaml);
+            assertTrue(repository.rules().preset("pvp").isPresent());
+            assertThrows(IOException.class, () -> repository.update(rules -> rules));
+            assertEquals(yaml, Files.readString(file.path()));
+        }
+    }
+
+    @Test
+    void incompleteLoadProtectsUnknownRulesUntilAValidReload() throws IOException {
+        String yaml = "presets: {default: {items: {future_material: {}, tnt: {}}}}";
+        Files.writeString(file.path(), yaml);
+        repository.reload();
+        assertTrue(repository.rules().defaultPreset().item(Material.TNT).isPresent());
+        assertThrows(IOException.class, () -> repository.update(rules -> rules));
+        assertEquals(yaml, Files.readString(file.path()));
+
+        Files.writeString(file.path(), "presets: {}");
+        repository.reload();
+        repository.update(rules -> rules.with(Preset.empty("pvp")));
+        Files.writeString(file.path(), yaml);
+        repository.reload();
+        assertTrue(repository.rules().preset("pvp").isPresent());
+        assertThrows(IOException.class, () -> repository.update(rules -> rules));
+        assertEquals(yaml, Files.readString(file.path()));
+    }
+
+    @Test
     void refusesChangesWhileFileIsBroken() throws IOException {
         repository.reload();
         repository.update(rules -> rules.with(Preset.empty("pvp")));

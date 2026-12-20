@@ -1,6 +1,7 @@
 package pl.variant.itemblocker.listener;
 
 import org.bukkit.Location;
+import org.bukkit.block.BrewingStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -14,6 +15,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.inventory.ItemStack;
+import pl.variant.itemblocker.platform.Compat;
 import pl.variant.itemblocker.restriction.Enforcement;
 import pl.variant.itemblocker.restriction.RestrictionService;
 import pl.variant.itemblocker.rule.Action;
@@ -85,8 +87,13 @@ public final class AcquisitionListener implements Listener {
     public void onBrew(BrewEvent event) {
         RestrictionService restrictions = enforcement.restrictions();
         Location location = event.getBlock().getLocation();
-        if (event.getResults().stream().anyMatch(result -> restrictions.checkBrew(result, location).isPresent())) {
+        if (Compat.brewResults(event).stream().anyMatch(result -> restrictions.checkBrew(result, location).isPresent())) {
             event.setCancelled(true);
+            if (event.getBlock().getState() instanceof BrewingStand stand
+                    && stand.getFuelLevel() == event.getFuelLevel() && stand.getFuelLevel() < 20) {
+                stand.setFuelLevel(stand.getFuelLevel() + 1);
+                stand.update(false, false);
+            }
         }
     }
 

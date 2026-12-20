@@ -1,7 +1,6 @@
 package pl.variant.itemblocker.command;
 
 import org.bukkit.Registry;
-import org.bukkit.World;
 import org.bukkit.potion.PotionEffectType;
 import pl.variant.itemblocker.rule.Action;
 import pl.variant.itemblocker.rule.EnchantmentMode;
@@ -73,7 +72,7 @@ final class Completions {
     static List<String> worlds(CommandContext context) {
         return Stream.concat(
                 Stream.of(Arguments.ALL),
-                context.plugin().getServer().getWorlds().stream().map(World::getName)
+                context.plugin().getServer().getWorlds().stream().map(world -> world.getName())
         ).toList();
     }
 

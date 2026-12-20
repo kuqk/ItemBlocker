@@ -1,10 +1,15 @@
 package pl.variant.itemblocker.platform;
 
 import org.bukkit.Keyed;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.file.YamlConfigurationOptions;
 import org.bukkit.event.Event;
+import org.bukkit.event.hanging.HangingPlaceEvent;
+import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffectType;
 
 import java.lang.invoke.MethodHandle;
@@ -20,6 +25,8 @@ import java.util.Map;
 public final class Compat {
 
     private static final MethodHandles.Lookup LOOKUP = MethodHandles.publicLookup();
+    private static final MethodHandle HANGING_ITEM = find(HangingPlaceEvent.class, "getItemStack", MethodType.methodType(ItemStack.class));
+    private static final MethodHandle BREW_RESULTS = find(BrewEvent.class, "getResults", MethodType.methodType(List.class));
     private static final MethodHandle SET_HEADER = find(YamlConfigurationOptions.class, "setHeader",
             MethodType.methodType(YamlConfigurationOptions.class, List.class));
     private static final MethodHandle EFFECT_BY_KEY = findStatic(PotionEffectType.class, "getByKey",
@@ -38,6 +45,42 @@ public final class Compat {
             "resistance", "damage_resistance");
 
     private Compat() {
+    }
+
+    public static ItemStack hangingItem(HangingPlaceEvent event, PlayerInventory inventory) {
+        if (HANGING_ITEM != null) {
+            try {
+                ItemStack placed = (ItemStack) HANGING_ITEM.invokeExact(event);
+                if (placed != null) {
+                    return placed;
+                }
+            } catch (Throwable failure) {
+                throw new IllegalStateException("Cannot read the placed item", failure);
+            }
+        }
+        Material type = Material.matchMaterial(event.getEntity().getType().name());
+        if (type == null || !type.isItem()) {
+            return inventory.getItemInMainHand();
+        }
+        if (inventory.getItemInMainHand().getType() == type) {
+            return inventory.getItemInMainHand();
+        }
+        if (inventory.getItemInOffHand().getType() == type) {
+            return inventory.getItemInOffHand();
+        }
+        return new ItemStack(type);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static List<ItemStack> brewResults(BrewEvent event) {
+        if (BREW_RESULTS == null) {
+            return LegacyBrewing.results(event.getContents());
+        }
+        try {
+            return (List<ItemStack>) BREW_RESULTS.invokeExact(event);
+        } catch (Throwable failure) {
+            throw new IllegalStateException("Cannot read the brewing results", failure);
+        }
     }
 
     /**

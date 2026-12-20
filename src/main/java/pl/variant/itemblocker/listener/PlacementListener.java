@@ -49,7 +49,7 @@ public final class PlacementListener implements Listener {
     public void onHangingPlace(HangingPlaceEvent event) {
         Player player = event.getPlayer();
         if (player != null) {
-            enforcement.denyItem(player, event.getItemStack(), Action.PLACE, event);
+            enforcement.denyItem(player, Compat.hangingItem(event, player.getInventory()), Action.PLACE, event);
         }
     }
 }

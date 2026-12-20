@@ -80,7 +80,8 @@ Values with spaces go in double quotes. `hand` stands for the item in your main 
 | Command | Does | Permission |
 |---|---|---|
 | `/ib gui` | Opens the [menu](../features/menu.md) | `itemblocker.gui` |
-| `/ib scan players\|containers [remove\|confiscate] [actions:] [radius:] [world:]` | [Scans](../features/scanning.md) for forbidden items | `itemblocker.scan` |
+| `/ib scan players [remove\|confiscate] [actions:]` | [Scans](../features/scanning.md) online players | `itemblocker.scan` |
+| `/ib scan containers [remove\|confiscate] [actions:] [radius:\|world:]` | Scans loaded containers within a radius or in one world | `itemblocker.scan` |
 | `/ib confiscated [take <owner>]` | Lists or takes confiscated items | `itemblocker.scan` |
 | `/ib log [player]` | The last blocked actions, see [Logs](../features/logs.md) | `itemblocker.log` |
 | `/ib reload` | Reloads `config.yml`, `rules.yml` and the messages | `itemblocker.reload` |

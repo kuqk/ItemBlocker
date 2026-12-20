@@ -108,7 +108,8 @@ The command is `/itemblocker`, or `/ib`. Every command has tab completion.
 /ib group list [in:preset]
 /ib allow add|remove <item|hand> [in:preset]
 /ib allow list [in:preset]
-/ib scan players|containers [remove|confiscate] [actions:...] [radius:n] [world:name]
+/ib scan players [remove|confiscate] [actions:...]
+/ib scan containers [remove|confiscate] [actions:...] [radius:n|world:name]
 /ib confiscated [take <owner>]
 /ib log [player]
 /ib unblock <item|hand|enchantment|potion> [name] [in:preset]
@@ -124,10 +125,10 @@ The command is `/itemblocker`, or `/ib`. Every command has tab completion.
 - `actions:` takes a comma separated list, `all` or `obtain`, for example `actions:place,use`. Without it, every action is blocked.
 - `worlds:` takes a comma separated list or `all`, for example `worlds:world,world_nether`.
 - `stack:` and `inventory:` set the largest stack and the most a player may carry, `none` removes the limit. Options you leave out keep their value.
-- `hand` in `/ib filter add` copies the held item's type, custom name, custom model data and plugin data; options you add replace what was copied. Values with spaces go in double quotes, for example `name:"Sword of Kings"`. `data:` takes a key or `key=value`, such as `data:nexo:id=ruby_sword`.
+- `hand` in `/ib filter add` copies the held item's type, custom name, custom model data and a string or integer plugin data entry. If only the type is available, specify `type:` explicitly. Values with spaces go in double quotes, for example `name:"Sword of Kings"`. `data:` takes a key or `key=value`, such as `data:nexo:id=ruby_sword`.
 - `bypass:` names a permission that lets players ignore just that rule, for example `bypass:vip.elytra`; `bypass:none` removes it. It works on `block`, `edit`, `filter add` and `group add`.
 - `in:` picks the preset. Without it, the `default` preset is used.
-- `block` adds to an existing rule, `edit` replaces only the parts you give.
+- `block` keeps existing worlds if you omit `worlds:`. Use separate presets for independent action and world combinations. `edit` replaces only the parts you give.
 - `hand` means the item in your main hand.
 
 Examples:
@@ -232,7 +233,7 @@ Worlds are picked from a list everywhere. When a menu needs free text, such as a
 | `itemblocker.list` | `/ib list` and `/ib preset list` | op |
 | `itemblocker.preset` | Creating, editing and deleting presets | op |
 | `itemblocker.reload` | `/ib reload` | op |
-| `itemblocker.gui` | `/ib gui` | op |
+| `itemblocker.gui` | Opens `/ib gui`. Changes also require the corresponding command permissions. | op |
 | `itemblocker.admin` | All of the above | op |
 | `itemblocker.bypass` | Ignoring every restriction | op |
 | `itemblocker.bypass.<action>` | Ignoring one action, for example `itemblocker.bypass.place` | no |
@@ -307,7 +308,7 @@ presets:
       strength: 2
 ```
 
-If `rules.yml` has a YAML error, the previous rules stay active and commands refuse to change them until the file is fixed and reloaded, so a command can never overwrite your edits.
+If `rules.yml` is malformed or contains unrecognized items or actions, reloading preserves the previous rules and disables writes. Correct the entries listed in the console and run `/ib reload` to enable editing again.
 
 ### Messages
 

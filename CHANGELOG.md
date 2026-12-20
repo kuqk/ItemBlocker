@@ -2,13 +2,24 @@
 
 All notable changes to this project are documented here.
 
-## [2.6.4] - 2026-12-19
+## [2.6.4] - 2026-12-20
+
+### Fixed
+
+- Scans reject invalid scopes before changing inventories. Player scans account for disconnects and apply temporary rules to packed items.
+- A failed or partial rules reload preserves the last working rules and disables writes until the file is repaired.
+- Filters copy integer plugin identifiers and require an explicit item type when a held item has no other usable criteria.
+- Commands reject malformed options and unsafe action and world combinations. Rule summaries show the worlds shared by the rule and its preset.
+- Menus check permissions again when saving, including after chat input. Number keys no longer activate removal buttons.
+- Droppers respect dispense restrictions when facing containers. Hoppers skip incompatible shulker boxes, and nested items and enchantments are checked beyond two levels.
+- Cancelled brews refund the fuel charge. Stack limits use available space before dropping overflow, mixed drags count only items entering the inventory, and enchantment corrections run after drags and partial pickups.
 
 ### Compatibility
 
 - ItemBlocker now supports Minecraft 1.17 through 26.4.1 with the same jar.
 - Verified crafter and dispenser restrictions on Paper 26.4.1 build 75 (alpha) with Java 25.
-- CI now checks the Spigot and Paper APIs for 26.4 and 26.4.1 and includes the crafter listener on 1.21 and newer.
+- Restored compatibility with Spigot 1.17 for hanging items, brewing and world names.
+- CI checks Spigot 1.17, Spigot and Paper 26.4 and 26.4.1, and the crafter listener on 1.21 and newer.
 
 ## [2.6.3] - 2026-11-07
 

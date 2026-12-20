@@ -17,7 +17,7 @@
 | `itemblocker.info` | `/ib show` and `/ib preset show` | op |
 | `itemblocker.list` | `/ib list` and `/ib preset list` | op |
 | `itemblocker.preset` | Creating, editing and deleting presets, `/ib template` | op |
-| `itemblocker.gui` | `/ib gui` | op |
+| `itemblocker.gui` | Opens `/ib gui`. Changes require the corresponding command permissions. | op |
 | `itemblocker.scan` | `/ib scan` and `/ib confiscated` | op |
 | `itemblocker.log` | `/ib log` | op |
 | `itemblocker.reload` | `/ib reload` | op |

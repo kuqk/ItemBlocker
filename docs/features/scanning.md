@@ -27,7 +27,7 @@ By default, an item that players may not pick up, or that carries a [blocked enc
 /ib scan containers world:world actions:all
 ```
 
-Players' own bypass permissions and exceptions apply.
+Players' own bypass permissions and exceptions apply. Player scans include active temporary rules for that player, including when removing or confiscating items. Scans inspect nested bundles and shulker boxes. If a packed item is blocked, the scan handles the entire outer stack.
 
 ## Report first
 

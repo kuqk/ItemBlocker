@@ -109,4 +109,6 @@ Filters add `type`, `name`, `lore`, `model`, `data` (a key or `key=value`) and `
 
 ## Mistakes
 
-Entries ItemBlocker cannot read, such as unknown items or actions, are skipped with a warning in the console. The rest of the file still loads.
+If the YAML structure is invalid, the previous rules stay active. When a reload skips entries such as unknown materials or actions, ItemBlocker also keeps the previous rules. At startup, when there are no previous rules, it applies the entries it can read.
+
+Writes stay disabled after a failed or incomplete load. Check the console for the affected entries, correct the file and run `/ib reload` before editing rules through commands or menus.

@@ -23,6 +23,20 @@ class ScannerTest extends PluginTest {
     private static final Set<Action> PICKUP = EnumSet.of(Action.PICKUP);
 
     @Test
+    void bukkitScansOnTheMainThreadDoNotQueueAnotherTaskPerPlayer() {
+        PlayerScheduler scheduler = (target, job) -> {
+            throw new AssertionError("Already on the Bukkit main thread");
+        };
+        Scanner scanner = new Scanner(plugin.enforcement().restrictions(), scheduler, (chunk, job) -> job.run(), plugin.confiscated());
+        block(Material.TNT, Action.PICKUP);
+        player.getInventory().setItem(0, new ItemStack(Material.TNT));
+        List<Finding> findings = new ArrayList<>();
+        scanner.scanPlayers(List.of(player), PICKUP, ScanMode.REPORT, findings::addAll);
+        assertEquals(1, findings.size());
+        assertEquals(player.getName(), findings.get(0).holder());
+    }
+
+    @Test
     void retiredPlayerDoesNotHoldUpTheReportForEveryoneElse() {
         Player leaving = server.addPlayer();
         PlayerScheduler scheduler = new PlayerScheduler() {
@@ -32,7 +46,7 @@ class ScannerTest extends PluginTest {
             }
 
             @Override
-            public void runNextTick(Player target, Runnable task, Runnable retired) {
+            public void runForPlayer(Player target, Runnable task, Runnable retired) {
                 (target == leaving ? retired : task).run();
             }
         };

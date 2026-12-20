@@ -56,7 +56,7 @@ public final class Scanner {
                             Consumer<List<Finding>> done, Consumer<IOException> failed) {
         Collector collector = new Collector(targets.size(), done, failed);
         for (Player player : targets) {
-            players.runNextTick(player, () -> {
+            players.runForPlayer(player, () -> {
                 List<Finding> found = new ArrayList<>();
                 try {
                     if (player.isOnline()) {

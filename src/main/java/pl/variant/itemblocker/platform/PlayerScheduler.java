@@ -1,5 +1,6 @@
 package pl.variant.itemblocker.platform;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
@@ -11,8 +12,12 @@ public interface PlayerScheduler {
 
     void runNextTick(Player player, Runnable task);
 
-    default void runNextTick(Player player, Runnable task, Runnable retired) {
-        runNextTick(player, task);
+    default void runForPlayer(Player player, Runnable task, Runnable retired) {
+        if (Bukkit.isPrimaryThread()) {
+            task.run();
+        } else {
+            runNextTick(player, task);
+        }
     }
 
     /**
